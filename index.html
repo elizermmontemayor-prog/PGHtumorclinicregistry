@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PGH Adult CNS Tumors Registry</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --panel-soft: #eef3f6;
+      --text: #17212b;
+      --muted: #647283;
+      --line: #dbe2e8;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --ok: #15803d;
+      --shadow: 0 6px 18px rgba(21, 32, 43, 0.06);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1120px);
+      justify-content: center;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: #102a2e;
+      color: #f8fbfb;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      font-size: 0.92rem;
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: #b6c7c9;
+      font-size: 0.74rem;
+    }
+
+    .sidebar-stats {
+      display: grid;
+      gap: 8px;
+    }
+
+    .side-stat {
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .side-stat span {
+      display: block;
+      color: #bfd1d3;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .side-stat strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .sidebar-actions {
+      margin-top: auto;
+      display: grid;
+      gap: 8px;
+    }
+
+    .main {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-title h2 {
+      margin: 0;
+      font-size: clamp(1.25rem, 1.6vw, 1.7rem);
+      letter-spacing: 0;
+    }
+
+    .page-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .page-view[hidden] {
+      display: none;
+    }
+
+    .page-view {
+      display: grid;
+      gap: 14px;
+    }
+
+    .page-switch.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .button {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 7px;
+      padding: 0 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .button.secondary {
+      background: #e6edf0;
+      color: #1c3138;
+    }
+
+    .button.danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(15, 118, 110, 0.25);
+      outline-offset: 2px;
+    }
+
+    .icon {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      min-height: 78px;
+      box-shadow: var(--shadow);
+      display: grid;
+      align-content: space-between;
+      gap: 8px;
+    }
+
+    .metric label,
+    .mean-card label,
+    .stage h3,
+    .table-title h3 {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+    }
+
+    .metric strong {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .metric svg {
+      color: var(--accent);
+    }
+
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .panel-header.clickable {
+      cursor: pointer;
+    }
+
+    .header-actions {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .compact-button {
+      min-height: 30px;
+      border-radius: 7px;
+      padding: 0 9px;
+      background: #e6edf0;
+      color: #1c3138;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .panel-body {
+      padding: 12px;
+      min-width: 0;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      grid-column: span 2;
+      align-content: start;
+    }
+
+    .field.narrow {
+      grid-column: span 1;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: #394956;
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-height: 16px;
+    }
+
+    .muted-label {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cdd7de;
+      border-radius: 7px;
+      min-height: 34px;
+      padding: 6px 8px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .field-note {
+      display: none;
+      border-radius: 7px;
+      padding: 7px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .field-note.visible {
+      display: block;
+    }
+
+    .field-note.warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .conditional {
+      display: none;
+    }
+
+    .conditional.visible {
+      display: grid;
+    }
+
+    .field.is-disabled {
+      opacity: 0.56;
+    }
+
+    .date-tools {
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+
+    .no-date-button {
+      min-height: 26px;
+      border-radius: 7px;
+      background: #edf3f5;
+      color: #34424f;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .no-date-button.active {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .check-option {
+      min-height: 34px;
+      border: 1px solid #cdd7de;
+      border-radius: 7px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #fff;
+      color: #273744;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .check-option input {
+      width: 15px;
+      min-height: 15px;
+      flex: 0 0 auto;
+      accent-color: var(--accent);
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      padding-top: 6px;
+    }
+
+    .auth-panel {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .auth-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .auth-message {
+      grid-column: 1 / -1;
+      min-height: 18px;
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .protected-content[hidden] {
+      display: none;
+    }
+
+    .pathway-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .stage-detail {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfd;
+      min-height: 220px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .stage-detail[hidden] {
+      display: none;
+    }
+
+    .stage-detail-head {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stage-detail-head h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stage {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfd;
+      min-height: 50px;
+      display: grid;
+      grid-template-rows: auto;
+    }
+
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      width: 100%;
+      min-height: 50px;
+    }
+
+    .stage-head.active {
+      background: #e2f2f0;
+    }
+
+    .badge {
+      min-width: 34px;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      background: #e2f2f0;
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 0 7px;
+    }
+
+    .stage-list {
+      display: none;
+      padding: 8px;
+      gap: 7px;
+      align-content: start;
+      max-height: 310px;
+      overflow: auto;
+    }
+
+    .stage-detail .stage-list {
+      display: grid;
+    }
+
+    .mini-patient {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px;
+      display: grid;
+      gap: 3px;
+    }
+
+    .mini-patient strong {
+      font-size: 0.84rem;
+      line-height: 1.2;
+    }
+
+    .mini-patient span {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .empty {
+      padding: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .means-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mean-card {
+      border: 1px solid var(--line);
+      background: #fbfcfd;
+      border-radius: var(--radius);
+      padding: 8px;
+      display: grid;
+      gap: 4px;
+      min-height: 68px;
+    }
+
+    .mean-card strong {
+      font-size: 0.86rem;
+      line-height: 1.25;
+    }
+
+    .mean-card span {
+      color: var(--muted);
+      font-size: 0.66rem;
+    }
+
+    .table-tools {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search {
+      min-width: 210px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 460px;
+      max-width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1320px;
+      font-size: 0.76rem;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #eef3f6;
+      color: #34424f;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      z-index: 1;
+    }
+
+    tbody tr:hover {
+      background: #f8fbfb;
+    }
+
+    tbody tr[data-edit] {
+      cursor: pointer;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 7px;
+      font-weight: 800;
+      font-size: 0.66rem;
+      white-space: nowrap;
+    }
+
+    .status-stable {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .status-progression {
+      background: #fef3c7;
+      color: var(--warn);
+    }
+
+    .status-expired {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .status-surveillance,
+    .status-not-for-or {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .status-ongoing {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-button {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #edf3f5;
+      color: #23343c;
+    }
+
+    .icon-button.delete {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .icon-button.message {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .sidebar-actions {
+        margin-top: 0;
+        grid-template-columns: repeat(2, max-content);
+      }
+
+      .panels {
+        grid-template-columns: 1fr;
+      }
+
+      .main {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .main {
+        padding: 12px;
+        max-width: 920px;
+      }
+
+      .topbar,
+      .panel-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .toolbar,
+      .form-actions,
+      .table-tools {
+        justify-content: flex-start;
+      }
+
+      .summary-grid,
+      .means-grid,
+      .sidebar-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pathway-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .field,
+      .field.narrow {
+        grid-column: span 1;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      .check-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .summary-grid,
+      .means-grid,
+      .sidebar-stats,
+      form {
+        grid-template-columns: 1fr;
+      }
+
+      .field,
+      .field.narrow,
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      .sidebar,
+      .main {
+        padding: 14px;
+      }
+
+      .button,
+      .search {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .check-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Registry overview">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="markGrad" x1="8" y1="6" x2="56" y2="58">
+              <stop stop-color="#2dd4bf"></stop>
+              <stop offset="1" stop-color="#0f766e"></stop>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="52" height="52" rx="8" fill="url(#markGrad)"></rect>
+          <path d="M20 32h24M32 20v24" stroke="#fff" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M17 47c7-5 22-5 30 0" fill="none" stroke="#c6fffb" stroke-width="3" stroke-linecap="round"></path>
+        </svg>
+        <div>
+          <h1>PGH Adult CNS Tumors Registry</h1>
+          <p>OR to histopath to chemo/RT tracking</p>
+        </div>
+      </div>
+
+      <div class="sidebar-stats">
+        <div class="side-stat">
+          <span>Total patients</span>
+          <strong id="sideTotal">0</strong>
+        </div>
+        <div class="side-stat">
+          <span>Active pathway</span>
+          <strong id="sideActive">0</strong>
+        </div>
+        <div class="side-stat">
+          <span>Expired</span>
+          <strong id="sideExpired">0</strong>
+        </div>
+      </div>
+
+    </aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div class="page-title">
+          <h2>PGH Adult CNS Tumors Registry</h2>
+          <p>Patients are automatically grouped by pathway stage and status.</p>
+        </div>
+        <div class="toolbar">
+          <button class="button secondary page-switch active" type="button" data-page-target="page1" title="Open Page 1">
+            Page 1
+          </button>
+          <button class="button secondary page-switch" type="button" data-page-target="page2" title="Open Page 2">
+            Page 2
+          </button>
+          <button class="button secondary" type="button" id="seedSample" title="Load sample records">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Sample
+          </button>
+          <button class="button danger" type="button" id="clearAll" title="Clear all records">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14m-9 4v6m4-6v6M9 7l1-3h4l1 3m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Clear
+          </button>
+        </div>
+      </section>
+
+      <section class="page-view" id="page1">
+        <section class="panel">
+          <div class="panel-header clickable" id="pathwayDashboardToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="stageDetailPanel">
+            <h3>Pathway dashboard</h3>
+            <span class="compact-button" id="pathwayToggleText">Show list</span>
+          </div>
+          <div class="panel-body">
+            <div class="pathway-layout">
+              <div class="stage-grid">
+                <section class="stage">
+                  <button class="stage-head" type="button" data-stage-toggle="stageForOr">
+                    <h3>Still for OR</h3>
+                    <span class="badge" id="stageForOrCount">0</span>
+                  </button>
+                </section>
+                <section class="stage">
+                  <button class="stage-head" type="button" data-stage-toggle="stageHistopath">
+                    <h3>Awaiting histopath</h3>
+                    <span class="badge" id="stageHistopathCount">0</span>
+                  </button>
+                </section>
+                <section class="stage">
+                  <button class="stage-head" type="button" data-stage-toggle="stageChemo">
+                    <h3>For chemo/RT</h3>
+                    <span class="badge" id="stageChemoCount">0</span>
+                  </button>
+                </section>
+                <section class="stage">
+                  <button class="stage-head" type="button" data-stage-toggle="stageOngoingChemo">
+                    <h3>Ongoing chemo/RT</h3>
+                    <span class="badge" id="stageOngoingChemoCount">0</span>
+                  </button>
+                </section>
+                <section class="stage">
+                  <button class="stage-head" type="button" data-stage-toggle="stageSurveillance">
+                    <h3>Surveillance</h3>
+                    <span class="badge" id="stageSurveillanceCount">0</span>
+                  </button>
+                </section>
+                <section class="stage">
+                  <button class="stage-head" type="button" data-stage-toggle="stageExpired">
+                    <h3>Expired</h3>
+                    <span class="badge" id="stageExpiredCount">0</span>
+                  </button>
+                </section>
+              </div>
+              <section class="stage-detail" id="stageDetailPanel" aria-live="polite" hidden>
+                <div class="stage-detail-head">
+                  <h3 id="stageDetailTitle">Select a pathway bucket</h3>
+                  <span class="badge" id="stageDetailCount">0</span>
+                </div>
+                <div class="stage-list" id="stageDetailList">
+                  <div class="empty">Click a bucket above to show patients here.</div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="panels">
+          <article class="panel">
+          <div class="panel-header">
+            <h3 id="formTitle">Add patient</h3>
+            <div class="header-actions">
+              <button class="compact-button" type="button" id="addNewPatient">Add new patient</button>
+              <span class="badge" id="editingBadge">New</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form id="patientForm">
+              <input type="hidden" id="patientId">
+              <div class="field">
+                <label for="dateReferred">Date referred</label>
+                <div class="date-tools">
+                  <input id="dateReferred" name="dateReferred" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateReferred">No available data</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="name">Name</label>
+                <input id="name" name="name" required autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="caseNumber">Case number</label>
+                <input id="caseNumber" name="caseNumber" required aria-describedby="duplicateCaseWarning">
+                <div class="field-note warning" id="duplicateCaseWarning" role="alert"></div>
+              </div>
+              <div class="field narrow">
+                <label for="age">Age</label>
+                <input id="age" name="age" type="number" min="0" max="130">
+              </div>
+              <div class="field narrow">
+                <label for="sex">Sex</label>
+                <select id="sex" name="sex">
+                  <option value="">Select</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="contactNumber">Contact number</label>
+                <input id="contactNumber" name="contactNumber" type="tel" autocomplete="tel">
+              </div>
+              <div class="field">
+                <label for="payCharity">Pay/Charity</label>
+                <select id="payCharity" name="payCharity">
+                  <option value="">Select</option>
+                  <option>Pay</option>
+                  <option>Charity</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="cityProvince">City/Province</label>
+                <input id="cityProvince" name="cityProvince">
+              </div>
+              <div class="field full">
+                <label for="chiefComplaint">Chief complaint</label>
+                <textarea id="chiefComplaint" name="chiefComplaint"></textarea>
+              </div>
+              <div class="field">
+                <label for="datePresentation">Date of 1st presentation</label>
+                <div class="date-tools">
+                  <input id="datePresentation" name="datePresentation" type="date">
+                  <button class="no-date-button" type="button" data-no-date="datePresentation">No available data</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="dateImaging">Date of first imaging</label>
+                <div class="date-tools">
+                  <input id="dateImaging" name="dateImaging" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateImaging">No available data</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="imagingType">CT or MRI</label>
+                <select id="imagingType" name="imagingType">
+                  <option value="">Select</option>
+                  <option>CT</option>
+                  <option>MRI</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="orPlan">OR plan</label>
+                <select id="orPlan" name="orPlan">
+                  <option value="For OR">For OR</option>
+                  <option value="Not for OR">Not for OR</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dateOr">Date of OR</label>
+                <div class="date-tools">
+                  <input id="dateOr" name="dateOr" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateOr">No available data</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="extentResection">GTR or STR or Biopsy</label>
+                <select id="extentResection" name="extentResection">
+                  <option value="">Select</option>
+                  <option>GTR</option>
+                  <option>STR</option>
+                  <option>Biopsy</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dateHistopath">Date of histopath release</label>
+                <div class="date-tools">
+                  <input id="dateHistopath" name="dateHistopath" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateHistopath">No available data</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="chemoRtPlan">Chemo/RT plan</label>
+                <select id="chemoRtPlan" name="chemoRtPlan">
+                  <option value="For chemo/RT">For chemo/RT</option>
+                  <option value="Not for chemo/RT">Not for chemo/RT</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="finalHistopath">Final histopath result</label>
+                <textarea id="finalHistopath" name="finalHistopath"></textarea>
+              </div>
+              <div class="field">
+                <label for="dateChemoRtStart">Date started chemo/RT</label>
+                <div class="date-tools">
+                  <input id="dateChemoRtStart" name="dateChemoRtStart" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateChemoRtStart">No available data</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="dateChemoRtEnd">Date ended chemo/RT</label>
+                <div class="date-tools">
+                  <input id="dateChemoRtEnd" name="dateChemoRtEnd" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateChemoRtEnd">No available data</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                  <option>Stable</option>
+                  <option>Progression</option>
+                  <option>Expired</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lastFollowUpDate">Last follow-up date</label>
+                <div class="date-tools">
+                  <input id="lastFollowUpDate" name="lastFollowUpDate" type="date">
+                  <button class="no-date-button" type="button" data-no-date="lastFollowUpDate">No available data</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label>Protocol <span class="muted-label">click all that apply</span></label>
+                <div class="check-grid" id="protocol">
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="RT">RT</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Lomustine">Lomustine</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Procarbazine">Procarbazine</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Vincristine">Vincristine</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Stupp">Stupp</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Stupp12">Stupp12</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Metronomic TMZ">Metronomic TMZ</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Daily TMZ">Daily TMZ</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Bevacizumab">Bevacizumab</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Nimotuzumab">Nimotuzumab</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Carboplatin">Carboplatin</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="HD-MTX">HD-MTX</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Rituximab">Rituximab</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="ICE">ICE</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="CCE">CCE</label>
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="Others specify">Others specify</label>
+                </div>
+              </div>
+              <div class="field full conditional" id="protocolOtherField">
+                <label for="protocolOther">Others specify</label>
+                <input id="protocolOther" name="protocolOther">
+              </div>
+              <div class="field conditional" id="progressionField">
+                <label for="dateProgression">Date of progression</label>
+                <div class="date-tools">
+                  <input id="dateProgression" name="dateProgression" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateProgression">No available data</button>
+                </div>
+              </div>
+              <div class="field conditional" id="expiredField">
+                <label for="dateExpired">Date expired</label>
+                <div class="date-tools">
+                  <input id="dateExpired" name="dateExpired" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateExpired">No available data</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="otherNotes">Other notes</label>
+                <textarea id="otherNotes" name="otherNotes"></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="button secondary" type="button" id="resetForm">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6M20 9A8 8 0 0 0 6.3 5.7L4 8m0 7a8 8 0 0 0 13.7 3.3L20 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Reset
+                </button>
+                <button class="button" type="submit" id="submitButton">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12l4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Save patient
+                </button>
+              </div>
+            </form>
+          </div>
+        </article>
+
+      </section>
+      </section>
+
+      <section class="page-view" id="page2" hidden>
+        <section class="panel auth-panel" id="page2Auth">
+          <div class="panel-header">
+            <h3>Page 2 access</h3>
+          </div>
+          <div class="panel-body">
+            <form class="auth-form" id="page2Login">
+              <input id="page2Password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Page 2 password">
+              <button class="button" type="submit">Unlock</button>
+              <div class="auth-message" id="page2AuthMessage" aria-live="polite"></div>
+            </form>
+          </div>
+        </section>
+
+        <div class="protected-content grid" id="page2Content" hidden>
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Mean intervals</h3>
+            </div>
+            <div class="panel-body">
+              <div class="means-grid" id="meansGrid"></div>
+            </div>
+          </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div class="table-title">
+            <h3>Patient records</h3>
+          </div>
+          <div class="table-tools">
+            <button class="button secondary" id="exportCsv" type="button" title="Export CSV">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Export CSV
+            </button>
+            <label class="button secondary" for="importCsv" title="Import CSV">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21V9m0 0 4 4m-4-4-4 4M5 5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Import CSV
+            </label>
+            <input class="file-input" id="importCsv" type="file" accept=".csv,text/csv">
+            <input class="search" id="searchInput" placeholder="Search name, case, location, diagnosis">
+            <select id="stageFilter" aria-label="Filter by pathway stage">
+              <option value="all">All stages</option>
+              <option value="forOr">Still for OR</option>
+              <option value="awaitingHistopath">Awaiting histopath</option>
+              <option value="forChemoRt">For chemo/RT</option>
+              <option value="ongoingChemoRt">Ongoing chemo/RT</option>
+              <option value="surveillance">Surveillance</option>
+              <option value="expired">Expired</option>
+              <option value="complete">Pathway started/completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Case #</th>
+                <th>Age/Sex</th>
+                <th>Contact #</th>
+                <th>Pay/Charity</th>
+                <th>City/Province</th>
+                <th>Complaint</th>
+                <th>Referred</th>
+                <th>1st presentation</th>
+                <th>1st imaging</th>
+                <th>CT/MRI</th>
+                <th>OR plan</th>
+                <th>OR</th>
+                <th>GTR/STR/Biopsy</th>
+                <th>Histopath release</th>
+                <th>Histopath result</th>
+                <th>Chemo/RT plan</th>
+                <th>Chemo/RT start</th>
+                <th>Chemo/RT end</th>
+                <th>Status</th>
+                <th>Status date</th>
+                <th>Last follow-up</th>
+                <th>Protocol</th>
+                <th>Other notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="patientRows"></tbody>
+          </table>
+        </div>
+      </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const storageKey = "patient-registry-records-v1";
+    const page2Password = "CI101";
+    const fields = [
+      "dateReferred", "name", "caseNumber", "age", "sex", "contactNumber", "payCharity", "cityProvince", "chiefComplaint",
+      "datePresentation", "dateImaging", "imagingType", "orPlan", "dateOr", "extentResection",
+      "dateHistopath", "finalHistopath", "chemoRtPlan", "dateChemoRtStart", "dateChemoRtEnd", "status",
+      "lastFollowUpDate", "protocol", "protocolOther", "dateProgression", "dateExpired", "otherNotes"
+    ];
+    const dateFields = [
+      "dateReferred", "datePresentation", "dateImaging", "dateOr", "dateHistopath",
+      "dateChemoRtStart", "dateChemoRtEnd", "lastFollowUpDate", "dateProgression", "dateExpired"
+    ];
+
+    let patients = loadPatients();
+    let currentStageId = "";
+    let stageCache = {};
+    let page2Unlocked = false;
+    let stageDetailCollapsed = true;
+
+    const el = (id) => document.getElementById(id);
+    const form = el("patientForm");
+
+    const meanDefinitions = [
+      ["datePresentation", "dateImaging", "1st presentation to 1st imaging"],
+      ["datePresentation", "dateReferred", "1st presentation to referred"],
+      ["dateImaging", "dateOr", "1st imaging to OR"],
+      ["dateOr", "dateHistopath", "OR to histopath release"],
+      ["dateOr", "dateChemoRtStart", "OR to chemo/RT start"],
+      ["dateOr", "dateProgression", "OR to progression"],
+      ["dateOr", "dateExpired", "OR to expired"]
+    ];
+    const stageMeta = {
+      stageForOr: { label: "Still for OR" },
+      stageHistopath: { label: "Awaiting histopath" },
+      stageChemo: { label: "For chemo/RT" },
+      stageOngoingChemo: { label: "Ongoing chemo/RT" },
+      stageSurveillance: { label: "Surveillance" },
+      stageExpired: { label: "Expired" }
+    };
+
+    function loadPatients() {
+      try {
+        return (JSON.parse(localStorage.getItem(storageKey)) || []).map(normalizePatient);
+      } catch {
+        return [];
+      }
+    }
+
+    function normalizePatient(patient) {
+      const normalized = {
+        ...patient
+      };
+      if (!normalized.dateChemoRtStart && normalized.dateChemoRt) {
+        normalized.dateChemoRtStart = normalized.dateChemoRt;
+      }
+      delete normalized.dateChemoRt;
+      return {
+        contactNumber: "",
+        payCharity: "",
+        orPlan: "For OR",
+        chemoRtPlan: "For chemo/RT",
+        dateChemoRtStart: "",
+        dateChemoRtEnd: "",
+        lastFollowUpDate: "",
+        protocol: "",
+        protocolOther: "",
+        otherNotes: "",
+        ...normalized
+      };
+    }
+
+    function savePatients() {
+      localStorage.setItem(storageKey, JSON.stringify(patients));
+    }
+
+    function isoToday() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function dayDiff(from, to) {
+      if (!hasDateValue(from) || !hasDateValue(to)) return null;
+      const start = new Date(`${from}T00:00:00`);
+      const end = new Date(`${to}T00:00:00`);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+      return Math.round((end - start) / 86400000);
+    }
+
+    function hasDateValue(value) {
+      return Boolean(value) && String(value).toLowerCase() !== "no available data";
+    }
+
+    function hasKnownDate(patient, field) {
+      return hasDateValue(patient[field]);
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      if (String(value).toLowerCase() === "no available data") return "No available data";
+      const date = new Date(`${value}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return value;
+      return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "2-digit" });
+    }
+
+    function formatDuration(days) {
+      if (days === null || Number.isNaN(days)) return "N/A";
+      const rounded = Math.round(days);
+      const weeks = Math.floor(Math.abs(rounded) / 7);
+      const remainder = Math.abs(rounded) % 7;
+      const sign = rounded < 0 ? "-" : "";
+      const weekText = `${weeks} ${weeks === 1 ? "week" : "weeks"}`;
+      const dayText = `${remainder} ${remainder === 1 ? "day" : "days"}`;
+      return `${sign}${weekText}, ${dayText}`;
+    }
+
+    function formatClinicDate(value) {
+      const date = new Date(`${value}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function getStage(patient) {
+      if ((patient.status || "").toLowerCase() === "expired") return "expired";
+      if (patient.orPlan === "Not for OR") {
+        if (patient.chemoRtPlan === "Not for chemo/RT") return "surveillance";
+        if (!hasKnownDate(patient, "dateChemoRtStart")) return "forChemoRt";
+        if (!hasKnownDate(patient, "dateChemoRtEnd")) return "ongoingChemoRt";
+        return "complete";
+      }
+      if (!hasKnownDate(patient, "dateOr")) return "forOr";
+      if (!hasKnownDate(patient, "dateHistopath")) return "awaitingHistopath";
+      if (patient.chemoRtPlan === "Not for chemo/RT") return "surveillance";
+      if (!hasKnownDate(patient, "dateChemoRtStart")) return "forChemoRt";
+      if (!hasKnownDate(patient, "dateChemoRtEnd")) return "ongoingChemoRt";
+      return "complete";
+    }
+
+    function stageLabel(stage) {
+      return {
+        forOr: "Still for OR",
+        awaitingHistopath: "Awaiting histopath",
+        forChemoRt: "For chemo/RT",
+        ongoingChemoRt: "Ongoing chemo/RT",
+        surveillance: "Surveillance",
+        expired: "Expired",
+        complete: "Pathway started/completed"
+      }[stage] || "All stages";
+    }
+
+    function statusClass(status) {
+      return `status-${String(status || "Stable").toLowerCase()}`;
+    }
+
+    function daysAwaitingHistopath(patient) {
+      if (hasKnownDate(patient, "dateHistopath") || !hasKnownDate(patient, "dateOr")) return null;
+      const today = new Date().toISOString().slice(0, 10);
+      return Math.max(0, dayDiff(patient.dateOr, today) ?? 0);
+    }
+
+    function nextTuesdayOrThursday() {
+      const date = new Date();
+      date.setHours(0, 0, 0, 0);
+      do {
+        date.setDate(date.getDate() + 1);
+      } while (![2, 4].includes(date.getDay()));
+      return date.toISOString().slice(0, 10);
+    }
+
+    function chemoMessageText() {
+      return `Good day! This is from PGH Neurooncology. Youre biopsy results are already in. Please follow-up at Cancer Institute Room 101 before ${formatClinicDate(nextTuesdayOrThursday())} 12nn. Thank you!`;
+    }
+
+    function smsHref(patient) {
+      const number = String(patient.contactNumber || "").replace(/[^\d+]/g, "");
+      if (!number) return "";
+      return `sms:${encodeURIComponent(number)}?&body=${encodeURIComponent(chemoMessageText())}`;
+    }
+
+    function syncDateInputState(input) {
+      const button = document.querySelector(`[data-no-date="${input.id}"]`);
+      const noData = input.dataset.noData === "true";
+      const planDisabled = input.dataset.planDisabled === "true";
+      input.disabled = noData || planDisabled;
+      input.closest(".field").classList.toggle("is-disabled", planDisabled);
+      if (button) {
+        button.textContent = noData ? "Use calendar date" : "No available data";
+        button.classList.toggle("active", noData);
+        button.disabled = planDisabled;
+      }
+    }
+
+    function setDateFieldValue(id, value) {
+      const input = el(id);
+      const noData = String(value || "").toLowerCase() === "no available data";
+      input.dataset.noData = noData ? "true" : "false";
+      input.value = noData ? "" : value || "";
+      syncDateInputState(input);
+    }
+
+    function toggleNoData(id) {
+      const input = el(id);
+      const enabled = input.dataset.noData !== "true";
+      input.dataset.noData = enabled ? "true" : "false";
+      if (enabled) input.value = "";
+      syncDateInputState(input);
+    }
+
+    function setDisabledState(ids, disabled) {
+      ids.forEach((id) => {
+        const input = el(id);
+        if (dateFields.includes(id)) {
+          input.dataset.planDisabled = disabled ? "true" : "false";
+          syncDateInputState(input);
+          return;
+        }
+        input.disabled = disabled;
+        input.closest(".field").classList.toggle("is-disabled", disabled);
+      });
+    }
+
+    function setPlanVisibility() {
+      const notForOr = el("orPlan").value === "Not for OR";
+      const notForChemoRt = el("chemoRtPlan").value === "Not for chemo/RT";
+      if (notForOr) {
+        ["dateOr", "extentResection", "dateHistopath", "finalHistopath"].forEach((id) => {
+          if (dateFields.includes(id)) setDateFieldValue(id, "");
+          else el(id).value = "";
+        });
+      }
+      if (notForChemoRt) {
+        setDateFieldValue("dateChemoRtStart", "");
+        setDateFieldValue("dateChemoRtEnd", "");
+      }
+      setDisabledState(["dateOr", "extentResection", "dateHistopath", "finalHistopath"], notForOr);
+      setDisabledState(["dateChemoRtStart", "dateChemoRtEnd"], notForChemoRt);
+    }
+
+    function setStatusDateVisibility() {
+      const status = el("status").value;
+      el("progressionField").classList.toggle("visible", status === "Progression");
+      el("expiredField").classList.toggle("visible", status === "Expired");
+      el("dateProgression").required = status === "Progression";
+      el("dateExpired").required = status === "Expired";
+    }
+
+    function normalizedCaseNumber(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function findDuplicateCaseNumber(caseNumber, currentId = "") {
+      const normalized = normalizedCaseNumber(caseNumber);
+      if (!normalized) return null;
+      return patients.find((patient) =>
+        patient.id !== currentId && normalizedCaseNumber(patient.caseNumber) === normalized
+      ) || null;
+    }
+
+    function updateDuplicateCaseWarning() {
+      const duplicate = findDuplicateCaseNumber(el("caseNumber").value, el("patientId").value);
+      const warning = el("duplicateCaseWarning");
+      if (!duplicate) {
+        warning.textContent = "";
+        warning.classList.remove("visible");
+        return false;
+      }
+      warning.textContent = `Duplicate case number found: ${duplicate.name || "Unnamed patient"}. Edit that record or use a unique case number.`;
+      warning.classList.add("visible");
+      return true;
+    }
+
+    function selectedProtocols() {
+      return Array.from(document.querySelectorAll('input[name="protocolOptions"]:checked')).map((option) => option.value);
+    }
+
+    function setSelectedProtocols(value) {
+      const selected = String(value || "")
+        .split(";")
+        .map((item) => item.trim())
+        .filter(Boolean);
+      document.querySelectorAll('input[name="protocolOptions"]').forEach((option) => {
+        option.selected = selected.includes(option.value);
+        option.checked = selected.includes(option.value);
+      });
+      updateProtocolOtherVisibility();
+    }
+
+    function updateProtocolOtherVisibility() {
+      const showOther = selectedProtocols().includes("Others specify");
+      el("protocolOtherField").classList.toggle("visible", showOther);
+      if (!showOther) el("protocolOther").value = "";
+    }
+
+    function formatProtocol(patient) {
+      const protocol = patient.protocol || "";
+      if (!patient.protocolOther) return protocol;
+      return protocol ? `${protocol}: ${patient.protocolOther}` : patient.protocolOther;
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page-view").forEach((page) => {
+        page.hidden = page.id !== pageId;
+      });
+      document.querySelectorAll("[data-page-target]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.pageTarget === pageId);
+      });
+      if (pageId === "page2" && !page2Unlocked) {
+        el("page2Password").focus();
+      }
+    }
+
+    function unlockPage2() {
+      if (el("page2Password").value !== page2Password) {
+        el("page2AuthMessage").textContent = "Incorrect password.";
+        el("page2Password").select();
+        return;
+      }
+      page2Unlocked = true;
+      el("page2Auth").hidden = true;
+      el("page2Content").hidden = false;
+      el("page2AuthMessage").textContent = "";
+      el("page2Password").value = "";
+    }
+
+    function setStageDetailCollapsed(collapsed) {
+      stageDetailCollapsed = collapsed;
+      el("stageDetailPanel").hidden = collapsed;
+      el("pathwayDashboardToggle").setAttribute("aria-expanded", String(!collapsed));
+      el("pathwayToggleText").textContent = collapsed ? "Show list" : "Hide list";
+    }
+
+    function toggleStageDetail() {
+      setStageDetailCollapsed(!stageDetailCollapsed);
+    }
+
+    function collectForm() {
+      const patient = {};
+      fields.forEach((field) => {
+        if (field === "protocol") {
+          patient.protocol = selectedProtocols().join("; ");
+          return;
+        }
+        patient[field] = el(field).value.trim();
+      });
+      dateFields.forEach((field) => {
+        patient[field] = el(field).dataset.noData === "true" ? "No available data" : el(field).value;
+      });
+      patient.id = el("patientId").value || crypto.randomUUID();
+      if (!patient.orPlan) patient.orPlan = "For OR";
+      if (!patient.chemoRtPlan) patient.chemoRtPlan = "For chemo/RT";
+      if (patient.orPlan === "Not for OR") {
+        patient.dateOr = "";
+        patient.extentResection = "";
+        patient.dateHistopath = "";
+        patient.finalHistopath = "";
+      }
+      if (patient.chemoRtPlan === "Not for chemo/RT") {
+        patient.dateChemoRtStart = "";
+        patient.dateChemoRtEnd = "";
+      }
+      if (!selectedProtocols().includes("Others specify")) patient.protocolOther = "";
+      if (patient.status !== "Progression") patient.dateProgression = "";
+      if (patient.status !== "Expired") patient.dateExpired = "";
+      return patient;
+    }
+
+    function fillForm(patient) {
+      fields.forEach((field) => {
+        if (field === "protocol") return;
+        el(field).value = patient?.[field] || "";
+      });
+      setSelectedProtocols(patient?.protocol || "");
+      dateFields.forEach((field) => setDateFieldValue(field, patient?.[field] || ""));
+      el("orPlan").value = patient?.orPlan || "For OR";
+      el("chemoRtPlan").value = patient?.chemoRtPlan || "For chemo/RT";
+      el("patientId").value = patient?.id || "";
+      el("formTitle").textContent = patient ? "Edit patient" : "Add patient";
+      el("editingBadge").textContent = patient ? "Editing" : "New";
+      el("submitButton").lastChild.textContent = patient ? " Update patient" : " Save patient";
+      setPlanVisibility();
+      updateProtocolOtherVisibility();
+      setStatusDateVisibility();
+      updateDuplicateCaseWarning();
+      if (patient) {
+        showPage("page1");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function resetForm() {
+      form.reset();
+      dateFields.forEach((field) => setDateFieldValue(field, ""));
+      el("patientId").value = "";
+      el("orPlan").value = "For OR";
+      el("chemoRtPlan").value = "For chemo/RT";
+      el("status").value = "Stable";
+      setSelectedProtocols("");
+      el("formTitle").textContent = "Add patient";
+      el("editingBadge").textContent = "New";
+      el("submitButton").lastChild.textContent = " Save patient";
+      setPlanVisibility();
+      updateProtocolOtherVisibility();
+      setStatusDateVisibility();
+      updateDuplicateCaseWarning();
+    }
+
+    function renderCounts(grouped) {
+      const total = patients.length;
+      const active = total - grouped.expired.length;
+      el("sideTotal").textContent = total;
+      el("sideActive").textContent = active;
+      el("sideExpired").textContent = grouped.expired.length;
+    }
+
+    function sortByOldestStageDate(items) {
+      return [...items].sort((a, b) => {
+        const first = a.dateReferred || a.datePresentation || a.dateImaging || "9999-12-31";
+        const second = b.dateReferred || b.datePresentation || b.dateImaging || "9999-12-31";
+        return first.localeCompare(second);
+      });
+    }
+
+    function sortStageItems(id, items) {
+      if (id === "stageHistopath") {
+        return [...items].sort((a, b) => (daysAwaitingHistopath(b) ?? -1) - (daysAwaitingHistopath(a) ?? -1));
+      }
+      return sortByOldestStageDate(items);
+    }
+
+    function renderStageList(id, items) {
+      stageCache[id] = items;
+      const countId = `${id}Count`;
+      el(countId).textContent = items.length;
+      if (currentStageId === id) renderStageDetail(id);
+    }
+
+    function patientListMarkup(id, items) {
+      if (!items.length) {
+        return `<div class="empty">No patients in this bucket.</div>`;
+      }
+
+      return sortStageItems(id, items).map((patient) => `
+        <button class="mini-patient" type="button" data-edit="${patient.id}">
+          <strong>${escapeHtml(patient.name || "Unnamed patient")}</strong>
+          <span>${escapeHtml(patient.caseNumber || "No case #")} · ${escapeHtml(patient.cityProvince || "No location")}</span>
+          <span>${stageLabel(getStage(patient))}${id === "stageHistopath" ? ` · ${daysAwaitingHistopath(patient)} days awaiting` : ""}${patient.status === "Progression" ? ` · Progression ${formatDate(patient.dateProgression)}` : ""}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderStageDetail(id) {
+      currentStageId = id;
+      setStageDetailCollapsed(false);
+      const items = stageCache[id] || [];
+      el("stageDetailTitle").textContent = stageMeta[id]?.label || "Pathway bucket";
+      el("stageDetailCount").textContent = items.length;
+      el("stageDetailList").innerHTML = patientListMarkup(id, items);
+      document.querySelectorAll("[data-stage-toggle]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.stageToggle === id);
+      });
+    }
+
+    function renderMeans() {
+      const means = meanDefinitions.map(([from, to, label]) => {
+        const values = patients
+          .map((patient) => dayDiff(patient[from], patient[to]))
+          .filter((value) => value !== null);
+        const mean = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+        return { label, mean, count: values.length };
+      });
+
+      el("meansGrid").innerHTML = means.map((item) => `
+        <article class="mean-card">
+          <label>${escapeHtml(item.label)}</label>
+          <strong>${item.mean === null ? "N/A" : formatDuration(item.mean)}</strong>
+          <span>${item.count} complete ${item.count === 1 ? "record" : "records"}</span>
+        </article>
+      `).join("");
+    }
+
+    function renderTable() {
+      const search = el("searchInput").value.trim().toLowerCase();
+      const filter = el("stageFilter").value;
+      const rows = patients
+        .filter((patient) => filter === "all" || getStage(patient) === filter)
+        .filter((patient) => {
+          if (!search) return true;
+          return fields.some((field) => String(patient[field] || "").toLowerCase().includes(search));
+        })
+        .sort((a, b) => {
+          if (filter === "awaitingHistopath") return (daysAwaitingHistopath(b) ?? -1) - (daysAwaitingHistopath(a) ?? -1);
+          const stageSort = ["forOr", "awaitingHistopath", "forChemoRt", "ongoingChemoRt", "surveillance", "expired", "complete"];
+          return stageSort.indexOf(getStage(a)) - stageSort.indexOf(getStage(b)) ||
+            (a.name || "").localeCompare(b.name || "");
+        });
+
+      if (!rows.length) {
+        el("patientRows").innerHTML = `<tr><td colspan="25">No matching patient records.</td></tr>`;
+        return;
+      }
+
+      el("patientRows").innerHTML = rows.map((patient) => {
+        const statusDate = patient.status === "Progression" ? patient.dateProgression : patient.status === "Expired" ? patient.dateExpired : "";
+        const awaitingDays = daysAwaitingHistopath(patient);
+        const messageLink = getStage(patient) === "forChemoRt" ? smsHref(patient) : "";
+        return `
+          <tr data-edit="${patient.id}" title="Click to revise patient details">
+            <td>${escapeHtml(patient.name)}</td>
+            <td>${escapeHtml(patient.caseNumber)}</td>
+            <td>${escapeHtml([patient.age, patient.sex].filter(Boolean).join(" / "))}</td>
+            <td>${escapeHtml(patient.contactNumber)}</td>
+            <td>${escapeHtml(patient.payCharity)}</td>
+            <td>${escapeHtml(patient.cityProvince)}</td>
+            <td>${escapeHtml(patient.chiefComplaint)}</td>
+            <td>${formatDate(patient.dateReferred)}</td>
+            <td>${formatDate(patient.datePresentation)}</td>
+            <td>${formatDate(patient.dateImaging)}</td>
+            <td>${escapeHtml(patient.imagingType)}</td>
+            <td>${escapeHtml(patient.orPlan || "For OR")}</td>
+            <td>${formatDate(patient.dateOr)}</td>
+            <td>${escapeHtml(patient.extentResection)}</td>
+            <td>${formatDate(patient.dateHistopath)}${awaitingDays === null ? "" : `<br><strong>${awaitingDays} days awaiting</strong>`}</td>
+            <td>${escapeHtml(patient.finalHistopath)}</td>
+            <td>${escapeHtml(patient.chemoRtPlan || "For chemo/RT")}</td>
+            <td>${formatDate(patient.dateChemoRtStart)}</td>
+            <td>${formatDate(patient.dateChemoRtEnd)}</td>
+            <td><span class="status-pill ${statusClass(patient.status)}">${escapeHtml(patient.status || "Stable")}</span></td>
+            <td>${formatDate(statusDate)}</td>
+            <td>${formatDate(patient.lastFollowUpDate)}</td>
+            <td>${escapeHtml(formatProtocol(patient))}</td>
+            <td>${escapeHtml(patient.otherNotes)}</td>
+            <td>
+              <div class="row-actions">
+                ${messageLink ? `
+                  <a class="icon-button message" href="${messageLink}" title="Draft chemo/RT follow-up message" aria-label="Draft chemo/RT follow-up message for ${escapeHtml(patient.name)}">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </a>
+                ` : ""}
+                <button class="icon-button" type="button" data-edit="${patient.id}" title="Edit patient" aria-label="Edit ${escapeHtml(patient.name)}">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 16-.7 4.7L8 20l10.8-10.8a2.1 2.1 0 0 0-3-3L5 17Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="icon-button delete" type="button" data-delete="${patient.id}" title="Delete patient" aria-label="Delete ${escapeHtml(patient.name)}">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14m-9 4v6m4-6v6M9 7l1-3h4l1 3m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      const grouped = {
+        forOr: [],
+        awaitingHistopath: [],
+        forChemoRt: [],
+        ongoingChemoRt: [],
+        surveillance: [],
+        expired: [],
+        complete: []
+      };
+
+      patients.forEach((patient) => grouped[getStage(patient)].push(patient));
+
+      renderCounts(grouped);
+      renderStageList("stageForOr", grouped.forOr);
+      renderStageList("stageHistopath", grouped.awaitingHistopath);
+      renderStageList("stageChemo", grouped.forChemoRt);
+      renderStageList("stageOngoingChemo", grouped.ongoingChemoRt);
+      renderStageList("stageSurveillance", grouped.surveillance);
+      renderStageList("stageExpired", grouped.expired);
+      renderMeans();
+      renderTable();
+    }
+
+    function upsertPatient(patient) {
+      const index = patients.findIndex((item) => item.id === patient.id);
+      if (index >= 0) patients[index] = patient;
+      else patients.push(patient);
+      savePatients();
+      render();
+      resetForm();
+    }
+
+    function deletePatient(id) {
+      const patient = patients.find((item) => item.id === id);
+      if (!patient) return;
+      if (!confirm(`Delete ${patient.name || "this patient"}?`)) return;
+      patients = patients.filter((item) => item.id !== id);
+      savePatients();
+      render();
+      resetForm();
+    }
+
+    function exportCsv() {
+      const headers = ["id", ...fields];
+      const rows = [headers, ...patients.map((patient) => headers.map((header) => patient[header] || ""))];
+      const csv = rows.map((row) => row.map((cell) => {
+        const value = String(cell).replaceAll('"', '""');
+        return /[",\n]/.test(value) ? `"${value}"` : value;
+      }).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `patient-registry-${isoToday()}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        const next = text[i + 1];
+        if (char === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i += 1;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !inQuotes) {
+          if (char === "\r" && next === "\n") i += 1;
+          row.push(cell);
+          if (row.some((value) => value !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      row.push(cell);
+      if (row.some((value) => value !== "")) rows.push(row);
+      return rows;
+    }
+
+    function importCsv(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = parseCsv(String(reader.result || ""));
+        const headers = rows.shift() || [];
+        const imported = rows.map((row) => {
+          const patient = { id: crypto.randomUUID() };
+          headers.forEach((header, index) => {
+            if (header === "id") patient.id = row[index] || crypto.randomUUID();
+            if (header === "dateChemoRt") patient.dateChemoRtStart = row[index] || "";
+            if (fields.includes(header)) patient[header] = row[index] || "";
+          });
+          if (!patient.status) patient.status = "Stable";
+          return normalizePatient(patient);
+        });
+        patients = imported;
+        savePatients();
+        render();
+        resetForm();
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleRecords() {
+      patients = [
+        {
+          id: crypto.randomUUID(),
+          dateReferred: "2026-01-12",
+          name: "Maria Santos",
+          caseNumber: "CNS-2026-001",
+          age: "45",
+          sex: "Female",
+          contactNumber: "0917 000 0001",
+          payCharity: "Charity",
+          cityProvince: "Quezon City",
+          chiefComplaint: "Headache with visual blurring",
+          datePresentation: "2026-01-05",
+          dateImaging: "2026-01-08",
+          imagingType: "MRI",
+          orPlan: "For OR",
+          dateOr: "",
+          extentResection: "",
+          dateHistopath: "",
+          finalHistopath: "",
+          chemoRtPlan: "For chemo/RT",
+          dateChemoRtStart: "",
+          dateChemoRtEnd: "",
+          status: "Stable",
+          lastFollowUpDate: "2026-01-19",
+          protocol: "RT; Stupp",
+          protocolOther: "",
+          dateProgression: "",
+          dateExpired: "",
+          otherNotes: ""
+        },
+        {
+          id: crypto.randomUUID(),
+          dateReferred: "2026-01-19",
+          name: "Juan Dela Cruz",
+          caseNumber: "CNS-2026-002",
+          age: "52",
+          sex: "Male",
+          contactNumber: "0917 000 0002",
+          payCharity: "Pay",
+          cityProvince: "Laguna",
+          chiefComplaint: "New onset seizure",
+          datePresentation: "2026-01-10",
+          dateImaging: "2026-01-11",
+          imagingType: "CT",
+          orPlan: "For OR",
+          dateOr: "2026-01-24",
+          extentResection: "STR",
+          dateHistopath: "",
+          finalHistopath: "",
+          chemoRtPlan: "For chemo/RT",
+          dateChemoRtStart: "",
+          dateChemoRtEnd: "",
+          status: "Stable",
+          lastFollowUpDate: "2026-01-26",
+          protocol: "RT; Daily TMZ",
+          protocolOther: "",
+          dateProgression: "",
+          dateExpired: "",
+          otherNotes: ""
+        },
+        {
+          id: crypto.randomUUID(),
+          dateReferred: "2026-02-03",
+          name: "Elena Reyes",
+          caseNumber: "CNS-2026-003",
+          age: "39",
+          sex: "Female",
+          contactNumber: "0917 000 0003",
+          payCharity: "Charity",
+          cityProvince: "Cavite",
+          chiefComplaint: "Progressive weakness",
+          datePresentation: "2026-01-28",
+          dateImaging: "2026-01-31",
+          imagingType: "MRI",
+          orPlan: "For OR",
+          dateOr: "2026-02-08",
+          extentResection: "GTR",
+          dateHistopath: "2026-02-17",
+          finalHistopath: "Glioblastoma",
+          chemoRtPlan: "Not for chemo/RT",
+          dateChemoRtStart: "",
+          dateChemoRtEnd: "",
+          status: "Progression",
+          lastFollowUpDate: "2026-04-20",
+          protocol: "Others specify",
+          protocolOther: "Observation after board review",
+          dateProgression: "2026-04-20",
+          dateExpired: "",
+          otherNotes: "Surveillance after histopath review."
+        },
+        {
+          id: crypto.randomUUID(),
+          dateReferred: "2025-12-15",
+          name: "Roberto Lim",
+          caseNumber: "CNS-2025-118",
+          age: "61",
+          sex: "Male",
+          contactNumber: "0917 000 0004",
+          payCharity: "Charity",
+          cityProvince: "Manila",
+          chiefComplaint: "Altered sensorium",
+          datePresentation: "2025-12-08",
+          dateImaging: "2025-12-09",
+          imagingType: "CT",
+          orPlan: "For OR",
+          dateOr: "2025-12-18",
+          extentResection: "STR",
+          dateHistopath: "2025-12-27",
+          finalHistopath: "Metastatic carcinoma",
+          chemoRtPlan: "For chemo/RT",
+          dateChemoRtStart: "2026-01-16",
+          dateChemoRtEnd: "2026-02-27",
+          status: "Expired",
+          lastFollowUpDate: "2026-03-05",
+          protocol: "Carboplatin; Bevacizumab",
+          protocolOther: "",
+          dateProgression: "",
+          dateExpired: "2026-03-05",
+          otherNotes: ""
+        },
+        {
+          id: crypto.randomUUID(),
+          dateReferred: "2026-03-02",
+          name: "Ana Villanueva",
+          caseNumber: "CNS-2026-004",
+          age: "67",
+          sex: "Female",
+          contactNumber: "0917 000 0005",
+          payCharity: "Pay",
+          cityProvince: "Bulacan",
+          chiefComplaint: "Incidental intracranial mass",
+          datePresentation: "2026-02-24",
+          dateImaging: "2026-02-27",
+          imagingType: "MRI",
+          orPlan: "Not for OR",
+          dateOr: "",
+          extentResection: "",
+          dateHistopath: "",
+          finalHistopath: "",
+          chemoRtPlan: "For chemo/RT",
+          dateChemoRtStart: "2026-03-15",
+          dateChemoRtEnd: "",
+          status: "Stable",
+          lastFollowUpDate: "2026-03-25",
+          protocol: "RT; Nimotuzumab",
+          protocolOther: "",
+          dateProgression: "",
+          dateExpired: "",
+          otherNotes: "Not for OR but planned for chemo/RT."
+        }
+      ];
+      savePatients();
+      render();
+      resetForm();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const patient = collectForm();
+      const duplicate = findDuplicateCaseNumber(patient.caseNumber, patient.id);
+      if (duplicate) {
+        updateDuplicateCaseWarning();
+        alert(`Duplicate case number: ${patient.caseNumber} is already assigned to ${duplicate.name || "another patient"}.`);
+        el("caseNumber").focus();
+        return;
+      }
+      upsertPatient(patient);
+    });
+
+    el("status").addEventListener("change", setStatusDateVisibility);
+    el("orPlan").addEventListener("change", setPlanVisibility);
+    el("chemoRtPlan").addEventListener("change", setPlanVisibility);
+    el("caseNumber").addEventListener("input", updateDuplicateCaseWarning);
+    el("protocol").addEventListener("change", updateProtocolOtherVisibility);
+    el("addNewPatient").addEventListener("click", () => {
+      resetForm();
+      showPage("page1");
+      el("name").focus();
+    });
+    el("resetForm").addEventListener("click", resetForm);
+    el("pathwayDashboardToggle").addEventListener("click", toggleStageDetail);
+    el("pathwayDashboardToggle").addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      toggleStageDetail();
+    });
+    el("searchInput").addEventListener("input", renderTable);
+    el("stageFilter").addEventListener("change", renderTable);
+    el("exportCsv").addEventListener("click", exportCsv);
+    el("importCsv").addEventListener("change", (event) => importCsv(event.target.files[0]));
+    el("page2Login").addEventListener("submit", (event) => {
+      event.preventDefault();
+      unlockPage2();
+    });
+    document.querySelectorAll("[data-page-target]").forEach((button) => {
+      button.addEventListener("click", () => showPage(button.dataset.pageTarget));
+    });
+    el("seedSample").addEventListener("click", () => {
+      if (!patients.length || confirm("Replace current records with sample records?")) loadSampleRecords();
+    });
+    el("clearAll").addEventListener("click", () => {
+      if (!patients.length) return;
+      if (!confirm("Clear all patient records?")) return;
+      patients = [];
+      savePatients();
+      render();
+      resetForm();
+    });
+
+    document.body.addEventListener("click", (event) => {
+      const noDateButton = event.target.closest("[data-no-date]");
+      const stageToggle = event.target.closest("[data-stage-toggle]");
+      const editButton = event.target.closest("[data-edit]");
+      const deleteButton = event.target.closest("[data-delete]");
+      const messageLink = event.target.closest("a[href^='sms:']");
+      if (noDateButton) {
+        toggleNoData(noDateButton.dataset.noDate);
+        return;
+      }
+      if (messageLink) {
+        event.stopPropagation();
+        return;
+      }
+      if (stageToggle) {
+        renderStageDetail(stageToggle.dataset.stageToggle);
+        return;
+      }
+      if (deleteButton) {
+        event.stopPropagation();
+        deletePatient(deleteButton.dataset.delete);
+        return;
+      }
+      if (editButton) {
+        const patient = patients.find((item) => item.id === editButton.dataset.edit);
+        if (patient) fillForm(patient);
+      }
+    });
+
+    resetForm();
+    render();
+  </script>
+</body>
+</html>
