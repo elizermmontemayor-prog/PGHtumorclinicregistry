@@ -19,6 +19,7 @@
       --danger: #b91c1c;
       --ok: #15803d;
       --shadow: 0 6px 18px rgba(21, 32, 43, 0.06);
+      --shadow-soft: 0 1px 2px rgba(21, 32, 43, 0.04);
       --radius: 8px;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -30,7 +31,9 @@
     body {
       margin: 0;
       min-width: 320px;
-      background: var(--bg);
+      background:
+        linear-gradient(180deg, #eef4f5 0, #f7f8fb 220px),
+        var(--bg);
       color: var(--text);
       overflow-x: hidden;
     }
@@ -50,18 +53,18 @@
     .app-shell {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: 220px minmax(0, 1120px);
+      grid-template-columns: 196px minmax(0, 1080px);
       justify-content: center;
       width: 100%;
     }
 
     .sidebar {
-      background: #102a2e;
+      background: #0d272b;
       color: #f8fbfb;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       position: sticky;
       top: 0;
       height: 100vh;
@@ -74,8 +77,8 @@
     }
 
     .brand-mark {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       flex: 0 0 auto;
     }
 
@@ -100,7 +103,7 @@
     .side-stat {
       border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: var(--radius);
-      padding: 10px;
+      padding: 9px 10px;
       background: rgba(255, 255, 255, 0.05);
     }
 
@@ -126,11 +129,11 @@
     }
 
     .main {
-      padding: 16px;
+      padding: 14px 16px 24px;
       display: grid;
-      gap: 14px;
+      gap: 12px;
       align-content: start;
-      max-width: 1120px;
+      max-width: 1080px;
       width: 100%;
     }
 
@@ -139,6 +142,12 @@
       gap: 12px;
       align-items: center;
       justify-content: space-between;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(219, 226, 232, 0.9);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
     }
 
     .page-title h2 {
@@ -166,7 +175,7 @@
 
     .page-view {
       display: grid;
-      gap: 14px;
+      gap: 12px;
     }
 
     .page-switch.active {
@@ -175,7 +184,7 @@
     }
 
     .button {
-      min-height: 38px;
+      min-height: 36px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -256,7 +265,7 @@
     .panels {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 12px;
       align-items: start;
     }
 
@@ -264,12 +273,13 @@
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-soft);
       min-width: 0;
+      overflow: clip;
     }
 
     .panel-header {
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-bottom: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
@@ -311,8 +321,40 @@
 
     form {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px 10px;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .form-section {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+      padding: 0;
+    }
+
+    .form-section + .form-section {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .section-title {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #1f343c;
+      font-size: 0.76rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+    }
+
+    .section-title::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line);
     }
 
     .field {
@@ -328,6 +370,10 @@
 
     .field.full {
       grid-column: 1 / -1;
+    }
+
+    .field.wide {
+      grid-column: span 3;
     }
 
     .field label {
@@ -348,8 +394,8 @@
       width: 100%;
       border: 1px solid #cdd7de;
       border-radius: 7px;
-      min-height: 34px;
-      padding: 6px 8px;
+      min-height: 35px;
+      padding: 7px 9px;
       color: var(--text);
       background: #fff;
     }
@@ -385,6 +431,29 @@
       display: grid;
     }
 
+    .progression-card {
+      grid-column: 1 / -1;
+      display: none;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #d7e3e7;
+      border-radius: var(--radius);
+      background: #fbfcfd;
+    }
+
+    .progression-card.visible {
+      display: grid;
+    }
+
+    .progression-card .section-title {
+      margin-bottom: 2px;
+    }
+
+    .progression-card .check-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
     .field.is-disabled {
       opacity: 0.56;
     }
@@ -396,12 +465,14 @@
     }
 
     .no-date-button {
-      min-height: 26px;
+      min-height: 28px;
       border-radius: 7px;
       background: #edf3f5;
       color: #34424f;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
+      padding: 0 8px;
+      justify-self: start;
     }
 
     .no-date-button.active {
@@ -436,6 +507,12 @@
       accent-color: var(--accent);
     }
 
+    .check-option:has(input:disabled) {
+      opacity: 0.52;
+      cursor: not-allowed;
+      background: #f3f6f8;
+    }
+
     .form-actions {
       grid-column: 1 / -1;
       display: flex;
@@ -443,6 +520,7 @@
       justify-content: flex-end;
       flex-wrap: wrap;
       padding-top: 6px;
+      border-top: 1px solid var(--line);
     }
 
     .auth-panel {
@@ -505,29 +583,29 @@
     .stage-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
     }
 
     .stage {
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: #fbfcfd;
-      min-height: 50px;
+      min-height: 56px;
       display: grid;
       grid-template-rows: auto;
     }
 
     .stage-head {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       background: transparent;
       color: inherit;
       text-align: left;
       width: 100%;
-      min-height: 50px;
+      min-height: 56px;
     }
 
     .stage-head.active {
@@ -588,7 +666,7 @@
 
     .means-grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -795,11 +873,16 @@
       }
 
       form {
+        grid-template-columns: 1fr;
+      }
+
+      .form-section {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .field,
-      .field.narrow {
+      .field.narrow,
+      .field.wide {
         grid-column: span 1;
       }
 
@@ -810,18 +893,28 @@
       .check-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      .progression-card {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .progression-card .check-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 560px) {
       .summary-grid,
       .means-grid,
       .sidebar-stats,
-      form {
+      form,
+      .form-section {
         grid-template-columns: 1fr;
       }
 
       .field,
       .field.narrow,
+      .field.wide,
       .field.full {
         grid-column: 1 / -1;
       }
@@ -838,6 +931,11 @@
       }
 
       .check-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .progression-card,
+      .progression-card .check-grid {
         grid-template-columns: 1fr;
       }
 
@@ -864,7 +962,6 @@
         </svg>
         <div>
           <h1>PGH Adult CNS Tumors Registry</h1>
-          <p>OR to histopath to chemo/RT tracking</p>
         </div>
       </div>
 
@@ -897,14 +994,6 @@
           </button>
           <button class="button secondary page-switch" type="button" data-page-target="page2" title="Open Page 2">
             Page 2
-          </button>
-          <button class="button secondary" type="button" id="seedSample" title="Load sample records">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Sample
-          </button>
-          <button class="button danger" type="button" id="clearAll" title="Clear all records">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14m-9 4v6m4-6v6M9 7l1-3h4l1 3m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Clear
           </button>
         </div>
       </section>
@@ -980,6 +1069,8 @@
           <div class="panel-body">
             <form id="patientForm">
               <input type="hidden" id="patientId">
+              <div class="form-section">
+                <div class="section-title">Patient identity</div>
               <div class="field">
                 <label for="dateReferred">Date referred</label>
                 <div class="date-tools">
@@ -996,9 +1087,12 @@
                 <input id="caseNumber" name="caseNumber" required aria-describedby="duplicateCaseWarning">
                 <div class="field-note warning" id="duplicateCaseWarning" role="alert"></div>
               </div>
-              <div class="field narrow">
-                <label for="age">Age</label>
-                <input id="age" name="age" type="number" min="0" max="130">
+              <div class="field">
+                <label for="birthday">Birthday</label>
+                <div class="date-tools">
+                  <input id="birthday" name="birthday" type="date">
+                  <button class="no-date-button" type="button" data-no-date="birthday">No available data</button>
+                </div>
               </div>
               <div class="field narrow">
                 <label for="sex">Sex</label>
@@ -1029,6 +1123,9 @@
                 <label for="chiefComplaint">Chief complaint</label>
                 <textarea id="chiefComplaint" name="chiefComplaint"></textarea>
               </div>
+              </div>
+              <div class="form-section">
+                <div class="section-title">Clinical pathway</div>
               <div class="field">
                 <label for="datePresentation">Date of 1st presentation</label>
                 <div class="date-tools">
@@ -1107,6 +1204,41 @@
                 </div>
               </div>
               <div class="field">
+                <label for="lastFollowUpDate">Last follow-up date</label>
+                <div class="date-tools">
+                  <input id="lastFollowUpDate" name="lastFollowUpDate" type="date">
+                  <button class="no-date-button" type="button" data-no-date="lastFollowUpDate">No available data</button>
+                </div>
+              </div>
+              </div>
+              <div class="form-section">
+                <div class="section-title">Treatment status and notes</div>
+              <div class="field full">
+                <label>Protocol <span class="muted-label">click all that apply</span></label>
+                <div class="check-grid" id="protocolTop">
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="RT">RT</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Lomustine">Lomustine</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Procarbazine">Procarbazine</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Vincristine">Vincristine</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Stupp">Stupp</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Stupp12">Stupp12</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Metronomic TMZ">Metronomic TMZ</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Daily TMZ">Daily TMZ</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Bevacizumab">Bevacizumab</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Nimotuzumab">Nimotuzumab</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Carboplatin">Carboplatin</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="HD-MTX">HD-MTX</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Rituximab">Rituximab</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="ICE">ICE</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="CCE">CCE</label>
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Others specify">Others specify</label>
+                </div>
+              </div>
+              <div class="field full conditional" id="protocolTopOtherField">
+                <label for="protocolTopOther">Others specify</label>
+                <input id="protocolTopOther" name="protocolTopOther">
+              </div>
+              <div class="field">
                 <label for="status">Status</label>
                 <select id="status" name="status">
                   <option>Stable</option>
@@ -1114,14 +1246,45 @@
                   <option>Expired</option>
                 </select>
               </div>
-              <div class="field">
-                <label for="lastFollowUpDate">Last follow-up date</label>
+              <div class="field conditional" id="progressionField">
+                <label for="dateProgression">Date of progression</label>
                 <div class="date-tools">
-                  <input id="lastFollowUpDate" name="lastFollowUpDate" type="date">
-                  <button class="no-date-button" type="button" data-no-date="lastFollowUpDate">No available data</button>
+                  <input id="dateProgression" name="dateProgression" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateProgression">No available data</button>
                 </div>
               </div>
-              <div class="field full">
+              <div class="progression-card" id="progressionPlanFields">
+                <div class="section-title">Progression pathway</div>
+                <div class="field">
+                  <label for="progressionOrPlan">OR plan</label>
+                  <select id="progressionOrPlan" name="progressionOrPlan">
+                    <option value="For OR">For OR</option>
+                    <option value="Not for OR">Not for OR</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="progressionDateOr">Date of OR</label>
+                  <div class="date-tools">
+                    <input id="progressionDateOr" name="progressionDateOr" type="date">
+                    <button class="no-date-button" type="button" data-no-date="progressionDateOr">No available data</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="progressionChemoRtPlan">Chemo/RT plan</label>
+                  <select id="progressionChemoRtPlan" name="progressionChemoRtPlan">
+                    <option value="For chemo/RT">For chemo/RT</option>
+                    <option value="Not for chemo/RT">Not for chemo/RT</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field conditional" id="expiredField">
+                <label for="dateExpired">Date expired</label>
+                <div class="date-tools">
+                  <input id="dateExpired" name="dateExpired" type="date">
+                  <button class="no-date-button" type="button" data-no-date="dateExpired">No available data</button>
+                </div>
+              </div>
+              <div class="field full conditional" id="protocolField">
                 <label>Protocol <span class="muted-label">click all that apply</span></label>
                 <div class="check-grid" id="protocol">
                   <label class="check-option"><input type="checkbox" name="protocolOptions" value="RT">RT</label>
@@ -1146,23 +1309,112 @@
                 <label for="protocolOther">Others specify</label>
                 <input id="protocolOther" name="protocolOther">
               </div>
-              <div class="field conditional" id="progressionField">
-                <label for="dateProgression">Date of progression</label>
-                <div class="date-tools">
-                  <input id="dateProgression" name="dateProgression" type="date">
-                  <button class="no-date-button" type="button" data-no-date="dateProgression">No available data</button>
+              <div class="progression-card" id="secondProgressionCard">
+                <div class="section-title">Second status and protocol</div>
+                <div class="field">
+                  <label for="status2">Status</label>
+                  <select id="status2" name="status2">
+                    <option value="">Select</option>
+                    <option>Stable</option>
+                    <option>Progression</option>
+                    <option>Expired</option>
+                  </select>
+                </div>
+                <div class="field conditional" id="dateProgression2Field">
+                  <label for="dateProgression2">Date of 2nd progression</label>
+                  <div class="date-tools">
+                    <input id="dateProgression2" name="dateProgression2" type="date">
+                    <button class="no-date-button" type="button" data-no-date="dateProgression2">No available data</button>
+                  </div>
+                </div>
+                <div class="field conditional" id="dateExpired2Field">
+                  <label for="dateExpired2">Date expired</label>
+                  <div class="date-tools">
+                    <input id="dateExpired2" name="dateExpired2" type="date">
+                    <button class="no-date-button" type="button" data-no-date="dateExpired2">No available data</button>
+                  </div>
+                </div>
+                <div class="field full conditional" id="protocol2Field">
+                  <label>Protocol <span class="muted-label">click all that apply</span></label>
+                  <div class="check-grid" id="protocol2">
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="RT">RT</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Lomustine">Lomustine</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Procarbazine">Procarbazine</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Vincristine">Vincristine</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Stupp">Stupp</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Stupp12">Stupp12</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Metronomic TMZ">Metronomic TMZ</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Daily TMZ">Daily TMZ</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Bevacizumab">Bevacizumab</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Nimotuzumab">Nimotuzumab</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Carboplatin">Carboplatin</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="HD-MTX">HD-MTX</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Rituximab">Rituximab</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="ICE">ICE</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="CCE">CCE</label>
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="Others specify">Others specify</label>
+                  </div>
+                </div>
+                <div class="field full conditional" id="protocol2OtherField">
+                  <label for="protocol2Other">Others specify</label>
+                  <input id="protocol2Other" name="protocol2Other">
                 </div>
               </div>
-              <div class="field conditional" id="expiredField">
-                <label for="dateExpired">Date expired</label>
-                <div class="date-tools">
-                  <input id="dateExpired" name="dateExpired" type="date">
-                  <button class="no-date-button" type="button" data-no-date="dateExpired">No available data</button>
+              <div class="progression-card" id="thirdProgressionCard">
+                <div class="section-title">Third status and protocol</div>
+                <div class="field">
+                  <label for="status3">Status</label>
+                  <select id="status3" name="status3">
+                    <option value="">Select</option>
+                    <option>Stable</option>
+                    <option>Progression</option>
+                    <option>Expired</option>
+                  </select>
+                </div>
+                <div class="field conditional" id="dateProgression3Field">
+                  <label for="dateProgression3">Date of 3rd progression</label>
+                  <div class="date-tools">
+                    <input id="dateProgression3" name="dateProgression3" type="date">
+                    <button class="no-date-button" type="button" data-no-date="dateProgression3">No available data</button>
+                  </div>
+                </div>
+                <div class="field conditional" id="dateExpired3Field">
+                  <label for="dateExpired3">Date expired</label>
+                  <div class="date-tools">
+                    <input id="dateExpired3" name="dateExpired3" type="date">
+                    <button class="no-date-button" type="button" data-no-date="dateExpired3">No available data</button>
+                  </div>
+                </div>
+                <div class="field full conditional" id="protocol3Field">
+                  <label>Protocol <span class="muted-label">click all that apply</span></label>
+                  <div class="check-grid" id="protocol3">
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="RT">RT</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Lomustine">Lomustine</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Procarbazine">Procarbazine</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Vincristine">Vincristine</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Stupp">Stupp</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Stupp12">Stupp12</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Metronomic TMZ">Metronomic TMZ</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Daily TMZ">Daily TMZ</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Bevacizumab">Bevacizumab</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Nimotuzumab">Nimotuzumab</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Carboplatin">Carboplatin</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="HD-MTX">HD-MTX</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Rituximab">Rituximab</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="ICE">ICE</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="CCE">CCE</label>
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="Others specify">Others specify</label>
+                  </div>
+                </div>
+                <div class="field full conditional" id="protocol3OtherField">
+                  <label for="protocol3Other">Others specify</label>
+                  <input id="protocol3Other" name="protocol3Other">
                 </div>
               </div>
               <div class="field full">
                 <label for="otherNotes">Other notes</label>
                 <textarea id="otherNotes" name="otherNotes"></textarea>
+              </div>
               </div>
               <div class="form-actions">
                 <button class="button secondary" type="button" id="resetForm">
@@ -1239,7 +1491,7 @@
               <tr>
                 <th>Name</th>
                 <th>Case #</th>
-                <th>Age/Sex</th>
+                <th>Age at presentation/Sex</th>
                 <th>Contact #</th>
                 <th>Pay/Charity</th>
                 <th>City/Province</th>
@@ -1277,15 +1529,24 @@
     const storageKey = "patient-registry-records-v1";
     const page2Password = "CI101";
     const fields = [
-      "dateReferred", "name", "caseNumber", "age", "sex", "contactNumber", "payCharity", "cityProvince", "chiefComplaint",
+      "dateReferred", "name", "caseNumber", "birthday", "sex", "contactNumber", "payCharity", "cityProvince", "chiefComplaint",
       "datePresentation", "dateImaging", "imagingType", "orPlan", "dateOr", "extentResection",
       "dateHistopath", "finalHistopath", "chemoRtPlan", "dateChemoRtStart", "dateChemoRtEnd", "status",
-      "lastFollowUpDate", "protocol", "protocolOther", "dateProgression", "dateExpired", "otherNotes"
+      "lastFollowUpDate", "protocolTop", "protocolTopOther", "protocol", "protocolOther", "dateProgression", "progressionOrPlan", "progressionDateOr",
+      "progressionChemoRtPlan", "status2", "dateProgression2", "dateExpired2", "protocol2", "protocol2Other",
+      "status3", "dateProgression3", "dateExpired3", "protocol3", "protocol3Other", "dateExpired", "otherNotes"
     ];
     const dateFields = [
-      "dateReferred", "datePresentation", "dateImaging", "dateOr", "dateHistopath",
-      "dateChemoRtStart", "dateChemoRtEnd", "lastFollowUpDate", "dateProgression", "dateExpired"
+      "dateReferred", "birthday", "datePresentation", "dateImaging", "dateOr", "dateHistopath",
+      "dateChemoRtStart", "dateChemoRtEnd", "lastFollowUpDate", "dateProgression", "progressionDateOr",
+      "dateProgression2", "dateExpired2", "dateProgression3", "dateExpired3", "dateExpired"
     ];
+    const protocolGroups = {
+      protocolTop: { name: "protocolTopOptions", other: "protocolTopOther", otherField: "protocolTopOtherField" },
+      protocol: { name: "protocolOptions", other: "protocolOther", otherField: "protocolOtherField" },
+      protocol2: { name: "protocol2Options", other: "protocol2Other", otherField: "protocol2OtherField" },
+      protocol3: { name: "protocol3Options", other: "protocol3Other", otherField: "protocol3OtherField" }
+    };
 
     let patients = loadPatients();
     let currentStageId = "";
@@ -1302,8 +1563,10 @@
       ["dateImaging", "dateOr", "1st imaging to OR"],
       ["dateOr", "dateHistopath", "OR to histopath release"],
       ["dateOr", "dateChemoRtStart", "OR to chemo/RT start"],
-      ["dateOr", "dateProgression", "OR to progression"],
-      ["dateOr", "dateExpired", "OR to expired"]
+      ["dateOr", "dateProgression", "OR to 1st progression"],
+      ["dateOr", "dateProgression2", "OR to 2nd progression"],
+      ["dateOr", "dateProgression3", "OR to 3rd progression"],
+      ["dateOr", "expiredDate", "OR to expired"]
     ];
     const stageMeta = {
       stageForOr: { label: "Still for OR" },
@@ -1329,17 +1592,37 @@
       if (!normalized.dateChemoRtStart && normalized.dateChemoRt) {
         normalized.dateChemoRtStart = normalized.dateChemoRt;
       }
+      if (!normalized.protocolTop && normalized.protocol) {
+        normalized.protocolTop = normalized.protocol;
+        normalized.protocolTopOther = normalized.protocolOther || "";
+      }
       delete normalized.dateChemoRt;
       return {
         contactNumber: "",
+        birthday: "",
         payCharity: "",
         orPlan: "For OR",
         chemoRtPlan: "For chemo/RT",
         dateChemoRtStart: "",
         dateChemoRtEnd: "",
         lastFollowUpDate: "",
+        protocolTop: "",
+        protocolTopOther: "",
         protocol: "",
         protocolOther: "",
+        progressionOrPlan: "For OR",
+        progressionDateOr: "",
+        progressionChemoRtPlan: "For chemo/RT",
+        status2: "",
+        dateProgression2: "",
+        dateExpired2: "",
+        protocol2: "",
+        protocol2Other: "",
+        status3: "",
+        dateProgression3: "",
+        dateExpired3: "",
+        protocol3: "",
+        protocol3Other: "",
         otherNotes: "",
         ...normalized
       };
@@ -1359,6 +1642,19 @@
       const end = new Date(`${to}T00:00:00`);
       if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
       return Math.round((end - start) / 86400000);
+    }
+
+    function ageAtPresentation(patient) {
+      if (!hasDateValue(patient.birthday) || !hasDateValue(patient.datePresentation)) return patient.age || "";
+      const birthday = new Date(`${patient.birthday}T00:00:00`);
+      const presentation = new Date(`${patient.datePresentation}T00:00:00`);
+      if (Number.isNaN(birthday.getTime()) || Number.isNaN(presentation.getTime())) return patient.age || "";
+      let age = presentation.getFullYear() - birthday.getFullYear();
+      const hadBirthday =
+        presentation.getMonth() > birthday.getMonth() ||
+        (presentation.getMonth() === birthday.getMonth() && presentation.getDate() >= birthday.getDate());
+      if (!hadBirthday) age -= 1;
+      return age >= 0 ? String(age) : "";
     }
 
     function hasDateValue(value) {
@@ -1405,19 +1701,31 @@
     }
 
     function getStage(patient) {
-      if ((patient.status || "").toLowerCase() === "expired") return "expired";
+      if (isExpired(patient)) return "expired";
+      if (hasProgressionPendingOr(patient)) return "forOr";
       if (patient.orPlan === "Not for OR") {
         if (patient.chemoRtPlan === "Not for chemo/RT") return "surveillance";
         if (!hasKnownDate(patient, "dateChemoRtStart")) return "forChemoRt";
         if (!hasKnownDate(patient, "dateChemoRtEnd")) return "ongoingChemoRt";
-        return "complete";
+        return "surveillance";
       }
       if (!hasKnownDate(patient, "dateOr")) return "forOr";
       if (!hasKnownDate(patient, "dateHistopath")) return "awaitingHistopath";
       if (patient.chemoRtPlan === "Not for chemo/RT") return "surveillance";
       if (!hasKnownDate(patient, "dateChemoRtStart")) return "forChemoRt";
       if (!hasKnownDate(patient, "dateChemoRtEnd")) return "ongoingChemoRt";
-      return "complete";
+      return "surveillance";
+    }
+
+    function hasProgressionPendingOr(patient) {
+      return patient.status === "Progression" &&
+        (patient.progressionOrPlan || "For OR") === "For OR" &&
+        !hasKnownDate(patient, "progressionDateOr");
+    }
+
+    function isExpired(patient) {
+      return [patient.status, patient.status2, patient.status3]
+        .some((status) => String(status || "").toLowerCase() === "expired");
     }
 
     function stageLabel(stage) {
@@ -1520,12 +1828,41 @@
       setDisabledState(["dateChemoRtStart", "dateChemoRtEnd"], notForChemoRt);
     }
 
+    function progressionProtocolBlocked(status = el("status").value) {
+      return status === "Expired" ||
+        (status === "Progression" && el("progressionChemoRtPlan").value === "Not for chemo/RT");
+    }
+
+    function setProgressionPlanVisibility() {
+      const progressionVisible = el("status").value === "Progression";
+      const notForOr = el("progressionOrPlan").value === "Not for OR";
+      el("progressionPlanFields").classList.toggle("visible", progressionVisible);
+      el("secondProgressionCard").classList.toggle("visible", progressionVisible);
+      if (!progressionVisible) {
+        setDateFieldValue("progressionDateOr", "");
+        el("progressionOrPlan").value = "For OR";
+        el("progressionChemoRtPlan").value = "For chemo/RT";
+        setDisabledState(["progressionDateOr"], false);
+        return;
+      }
+      if (notForOr) setDateFieldValue("progressionDateOr", "");
+      setDisabledState(["progressionDateOr"], notForOr);
+      setProtocolDisabled("protocol", progressionProtocolBlocked());
+    }
+
     function setStatusDateVisibility() {
       const status = el("status").value;
-      el("progressionField").classList.toggle("visible", status === "Progression");
+      const hasProgression = status === "Progression";
+      el("progressionField").classList.toggle("visible", hasProgression);
       el("expiredField").classList.toggle("visible", status === "Expired");
-      el("dateProgression").required = status === "Progression";
+      el("protocolField").classList.toggle("visible", hasProgression);
+      el("dateProgression").required = hasProgression;
       el("dateExpired").required = status === "Expired";
+      if (!hasProgression) setSelectedProtocols("", "protocol");
+      setProgressionPlanVisibility();
+      setProtocolDisabled("protocolTop", status === "Expired");
+      setProtocolDisabled("protocol", progressionProtocolBlocked(status));
+      setFollowUpStatusVisibility();
     }
 
     function normalizedCaseNumber(value) {
@@ -1553,32 +1890,113 @@
       return true;
     }
 
-    function selectedProtocols() {
-      return Array.from(document.querySelectorAll('input[name="protocolOptions"]:checked')).map((option) => option.value);
+    function selectedProtocols(group = "protocol") {
+      const config = protocolGroups[group];
+      return Array.from(document.querySelectorAll(`input[name="${config.name}"]:checked`)).map((option) => option.value);
     }
 
-    function setSelectedProtocols(value) {
+    function setSelectedProtocols(value, group = "protocol") {
+      const config = protocolGroups[group];
       const selected = String(value || "")
         .split(";")
         .map((item) => item.trim())
         .filter(Boolean);
-      document.querySelectorAll('input[name="protocolOptions"]').forEach((option) => {
+      document.querySelectorAll(`input[name="${config.name}"]`).forEach((option) => {
         option.selected = selected.includes(option.value);
         option.checked = selected.includes(option.value);
       });
-      updateProtocolOtherVisibility();
+      updateProtocolOtherVisibility(group);
     }
 
-    function updateProtocolOtherVisibility() {
-      const showOther = selectedProtocols().includes("Others specify");
-      el("protocolOtherField").classList.toggle("visible", showOther);
-      if (!showOther) el("protocolOther").value = "";
+    function updateProtocolOtherVisibility(group = "protocol") {
+      const config = protocolGroups[group];
+      const showOther = selectedProtocols(group).includes("Others specify");
+      el(config.otherField).classList.toggle("visible", showOther);
+      if (!showOther) el(config.other).value = "";
+    }
+
+    function setProtocolDisabled(group, disabled) {
+      const config = protocolGroups[group];
+      document.querySelectorAll(`input[name="${config.name}"]`).forEach((option) => {
+        option.disabled = disabled;
+        if (disabled) option.checked = false;
+      });
+      updateProtocolOtherVisibility(group);
+    }
+
+    function setFollowUpStatusVisibility() {
+      const secondStatus = el("status2").value;
+      const showThird = el("status").value === "Progression" && secondStatus === "Progression";
+      const secondProgression = secondStatus === "Progression";
+      el("dateProgression2Field").classList.toggle("visible", secondProgression);
+      el("dateExpired2Field").classList.toggle("visible", secondStatus === "Expired");
+      el("protocol2Field").classList.toggle("visible", secondProgression);
+      el("thirdProgressionCard").classList.toggle("visible", showThird);
+      el("dateProgression2").required = secondProgression;
+      el("dateExpired2").required = secondStatus === "Expired";
+      if (!secondProgression) {
+        setDateFieldValue("dateProgression2", "");
+        setSelectedProtocols("", "protocol2");
+        el("status3").value = "";
+        setSelectedProtocols("", "protocol3");
+      }
+      if (secondStatus !== "Expired") setDateFieldValue("dateExpired2", "");
+
+      const thirdStatus = el("status3").value;
+      const thirdProgression = thirdStatus === "Progression";
+      el("dateProgression3Field").classList.toggle("visible", thirdProgression);
+      el("dateExpired3Field").classList.toggle("visible", thirdStatus === "Expired");
+      el("protocol3Field").classList.toggle("visible", thirdProgression);
+      el("dateProgression3").required = thirdProgression;
+      el("dateExpired3").required = thirdStatus === "Expired";
+      if (!thirdProgression) {
+        setDateFieldValue("dateProgression3", "");
+        setSelectedProtocols("", "protocol3");
+      }
+      if (thirdStatus !== "Expired") setDateFieldValue("dateExpired3", "");
     }
 
     function formatProtocol(patient) {
-      const protocol = patient.protocol || "";
-      if (!patient.protocolOther) return protocol;
-      return protocol ? `${protocol}: ${patient.protocolOther}` : patient.protocolOther;
+      const groups = [
+        formatProtocolGroup(patient.protocolTop, patient.protocolTopOther),
+        formatProtocolGroup(patient.protocol, patient.protocolOther),
+        formatProtocolGroup(patient.protocol2, patient.protocol2Other),
+        formatProtocolGroup(patient.protocol3, patient.protocol3Other)
+      ].filter(Boolean);
+      return Array.from(new Set(groups)).join(" | ");
+    }
+
+    function formatProtocolGroup(protocol, other) {
+      if (!other) return protocol || "";
+      return protocol ? `${protocol}: ${other}` : other;
+    }
+
+    function latestStatus(patient) {
+      if (patient.status3) return patient.status3;
+      if (patient.status2) return patient.status2;
+      return patient.status || "Stable";
+    }
+
+    function expiredDate(patient) {
+      if (patient.status3 === "Expired") return patient.dateExpired3;
+      if (patient.status2 === "Expired") return patient.dateExpired2;
+      if (patient.status === "Expired") return patient.dateExpired;
+      return "";
+    }
+
+    function patientDateValue(patient, field) {
+      if (field === "expiredDate") return expiredDate(patient);
+      return patient[field];
+    }
+
+    function latestStatusDate(patient) {
+      if (patient.status3 === "Progression") return patient.dateProgression3;
+      if (patient.status3 === "Expired") return patient.dateExpired3;
+      if (patient.status2 === "Progression") return patient.dateProgression2;
+      if (patient.status2 === "Expired") return patient.dateExpired2;
+      if (patient.status === "Progression") return patient.dateProgression;
+      if (patient.status === "Expired") return patient.dateExpired;
+      return "";
     }
 
     function showPage(pageId) {
@@ -1619,9 +2037,10 @@
 
     function collectForm() {
       const patient = {};
+      const existingPatient = patients.find((item) => item.id === el("patientId").value);
       fields.forEach((field) => {
-        if (field === "protocol") {
-          patient.protocol = selectedProtocols().join("; ");
+        if (protocolGroups[field]) {
+          patient[field] = selectedProtocols(field).join("; ");
           return;
         }
         patient[field] = el(field).value.trim();
@@ -1630,8 +2049,11 @@
         patient[field] = el(field).dataset.noData === "true" ? "No available data" : el(field).value;
       });
       patient.id = el("patientId").value || crypto.randomUUID();
+      if (existingPatient?.age && !patient.birthday) patient.age = existingPatient.age;
       if (!patient.orPlan) patient.orPlan = "For OR";
       if (!patient.chemoRtPlan) patient.chemoRtPlan = "For chemo/RT";
+      if (!patient.progressionOrPlan) patient.progressionOrPlan = "For OR";
+      if (!patient.progressionChemoRtPlan) patient.progressionChemoRtPlan = "For chemo/RT";
       if (patient.orPlan === "Not for OR") {
         patient.dateOr = "";
         patient.extentResection = "";
@@ -1642,7 +2064,58 @@
         patient.dateChemoRtStart = "";
         patient.dateChemoRtEnd = "";
       }
-      if (!selectedProtocols().includes("Others specify")) patient.protocolOther = "";
+      if (patient.status !== "Progression") {
+        patient.dateProgression = "";
+        patient.progressionDateOr = "";
+        patient.progressionOrPlan = "For OR";
+        patient.progressionChemoRtPlan = "For chemo/RT";
+        patient.protocol = "";
+        patient.protocolOther = "";
+        patient.status2 = "";
+        patient.dateProgression2 = "";
+        patient.dateExpired2 = "";
+        patient.protocol2 = "";
+        patient.protocol2Other = "";
+        patient.status3 = "";
+        patient.dateProgression3 = "";
+        patient.dateExpired3 = "";
+        patient.protocol3 = "";
+        patient.protocol3Other = "";
+      }
+      if (patient.status === "Progression" && patient.progressionOrPlan === "Not for OR") patient.progressionDateOr = "";
+      if (patient.status === "Progression" && patient.progressionChemoRtPlan === "Not for chemo/RT") {
+        patient.protocol = "";
+        patient.protocolOther = "";
+      }
+      if (patient.status2 !== "Progression") {
+        patient.dateProgression2 = "";
+        patient.protocol2 = "";
+        patient.protocol2Other = "";
+      }
+      if (patient.status2 !== "Expired") patient.dateExpired2 = "";
+      if (patient.status2 !== "Progression") {
+        patient.status3 = "";
+        patient.dateProgression3 = "";
+        patient.dateExpired3 = "";
+        patient.protocol3 = "";
+        patient.protocol3Other = "";
+      }
+      if (patient.status3 !== "Progression") {
+        patient.dateProgression3 = "";
+        patient.protocol3 = "";
+        patient.protocol3Other = "";
+      }
+      if (patient.status3 !== "Expired") patient.dateExpired3 = "";
+      if (patient.status === "Expired") {
+        patient.protocolTop = "";
+        patient.protocolTopOther = "";
+        patient.protocol = "";
+        patient.protocolOther = "";
+      }
+      if (!selectedProtocols("protocolTop").includes("Others specify")) patient.protocolTopOther = "";
+      if (!selectedProtocols("protocol").includes("Others specify")) patient.protocolOther = "";
+      if (!selectedProtocols("protocol2").includes("Others specify")) patient.protocol2Other = "";
+      if (!selectedProtocols("protocol3").includes("Others specify")) patient.protocol3Other = "";
       if (patient.status !== "Progression") patient.dateProgression = "";
       if (patient.status !== "Expired") patient.dateExpired = "";
       return patient;
@@ -1650,19 +2123,24 @@
 
     function fillForm(patient) {
       fields.forEach((field) => {
-        if (field === "protocol") return;
+        if (protocolGroups[field]) return;
         el(field).value = patient?.[field] || "";
       });
+      setSelectedProtocols(patient?.protocolTop || patient?.protocol || "", "protocolTop");
       setSelectedProtocols(patient?.protocol || "");
+      setSelectedProtocols(patient?.protocol2 || "", "protocol2");
+      setSelectedProtocols(patient?.protocol3 || "", "protocol3");
       dateFields.forEach((field) => setDateFieldValue(field, patient?.[field] || ""));
       el("orPlan").value = patient?.orPlan || "For OR";
       el("chemoRtPlan").value = patient?.chemoRtPlan || "For chemo/RT";
+      el("progressionOrPlan").value = patient?.progressionOrPlan || "For OR";
+      el("progressionChemoRtPlan").value = patient?.progressionChemoRtPlan || "For chemo/RT";
       el("patientId").value = patient?.id || "";
       el("formTitle").textContent = patient ? "Edit patient" : "Add patient";
       el("editingBadge").textContent = patient ? "Editing" : "New";
       el("submitButton").lastChild.textContent = patient ? " Update patient" : " Save patient";
       setPlanVisibility();
-      updateProtocolOtherVisibility();
+      Object.keys(protocolGroups).forEach(updateProtocolOtherVisibility);
       setStatusDateVisibility();
       updateDuplicateCaseWarning();
       if (patient) {
@@ -1677,13 +2155,18 @@
       el("patientId").value = "";
       el("orPlan").value = "For OR";
       el("chemoRtPlan").value = "For chemo/RT";
+      el("progressionOrPlan").value = "For OR";
+      el("progressionChemoRtPlan").value = "For chemo/RT";
       el("status").value = "Stable";
+      setSelectedProtocols("", "protocolTop");
       setSelectedProtocols("");
+      setSelectedProtocols("", "protocol2");
+      setSelectedProtocols("", "protocol3");
       el("formTitle").textContent = "Add patient";
       el("editingBadge").textContent = "New";
       el("submitButton").lastChild.textContent = " Save patient";
       setPlanVisibility();
-      updateProtocolOtherVisibility();
+      Object.keys(protocolGroups).forEach(updateProtocolOtherVisibility);
       setStatusDateVisibility();
       updateDuplicateCaseWarning();
     }
@@ -1727,7 +2210,7 @@
         <button class="mini-patient" type="button" data-edit="${patient.id}">
           <strong>${escapeHtml(patient.name || "Unnamed patient")}</strong>
           <span>${escapeHtml(patient.caseNumber || "No case #")} · ${escapeHtml(patient.cityProvince || "No location")}</span>
-          <span>${stageLabel(getStage(patient))}${id === "stageHistopath" ? ` · ${daysAwaitingHistopath(patient)} days awaiting` : ""}${patient.status === "Progression" ? ` · Progression ${formatDate(patient.dateProgression)}` : ""}</span>
+          <span>${stageLabel(getStage(patient))}${id === "stageHistopath" ? ` · ${daysAwaitingHistopath(patient)} days awaiting` : ""}${patient.status === "Progression" ? ` · Progression ${formatDate(patient.dateProgression)}` : ""}${hasProgressionPendingOr(patient) ? " · Progression OR pending" : ""}</span>
         </button>
       `).join("");
     }
@@ -1747,7 +2230,7 @@
     function renderMeans() {
       const means = meanDefinitions.map(([from, to, label]) => {
         const values = patients
-          .map((patient) => dayDiff(patient[from], patient[to]))
+          .map((patient) => dayDiff(patientDateValue(patient, from), patientDateValue(patient, to)))
           .filter((value) => value !== null);
         const mean = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
         return { label, mean, count: values.length };
@@ -1784,14 +2267,15 @@
       }
 
       el("patientRows").innerHTML = rows.map((patient) => {
-        const statusDate = patient.status === "Progression" ? patient.dateProgression : patient.status === "Expired" ? patient.dateExpired : "";
+        const status = latestStatus(patient);
+        const statusDate = latestStatusDate(patient);
         const awaitingDays = daysAwaitingHistopath(patient);
         const messageLink = getStage(patient) === "forChemoRt" ? smsHref(patient) : "";
         return `
           <tr data-edit="${patient.id}" title="Click to revise patient details">
             <td>${escapeHtml(patient.name)}</td>
             <td>${escapeHtml(patient.caseNumber)}</td>
-            <td>${escapeHtml([patient.age, patient.sex].filter(Boolean).join(" / "))}</td>
+            <td>${escapeHtml([ageAtPresentation(patient), patient.sex].filter(Boolean).join(" / "))}</td>
             <td>${escapeHtml(patient.contactNumber)}</td>
             <td>${escapeHtml(patient.payCharity)}</td>
             <td>${escapeHtml(patient.cityProvince)}</td>
@@ -1808,7 +2292,7 @@
             <td>${escapeHtml(patient.chemoRtPlan || "For chemo/RT")}</td>
             <td>${formatDate(patient.dateChemoRtStart)}</td>
             <td>${formatDate(patient.dateChemoRtEnd)}</td>
-            <td><span class="status-pill ${statusClass(patient.status)}">${escapeHtml(patient.status || "Stable")}</span></td>
+            <td><span class="status-pill ${statusClass(status)}">${escapeHtml(status)}</span></td>
             <td>${formatDate(statusDate)}</td>
             <td>${formatDate(patient.lastFollowUpDate)}</td>
             <td>${escapeHtml(formatProtocol(patient))}</td>
@@ -1931,180 +2415,39 @@
       reader.onload = () => {
         const rows = parseCsv(String(reader.result || ""));
         const headers = rows.shift() || [];
+        let added = 0;
+        let updated = 0;
         const imported = rows.map((row) => {
           const patient = { id: crypto.randomUUID() };
           headers.forEach((header, index) => {
             if (header === "id") patient.id = row[index] || crypto.randomUUID();
+            if (header === "age") patient.age = row[index] || "";
             if (header === "dateChemoRt") patient.dateChemoRtStart = row[index] || "";
             if (fields.includes(header)) patient[header] = row[index] || "";
           });
           if (!patient.status) patient.status = "Stable";
           return normalizePatient(patient);
         });
-        patients = imported;
+        imported.forEach((patient) => {
+          const existingIndex = patients.findIndex((item) =>
+            item.id === patient.id ||
+            (normalizedCaseNumber(item.caseNumber) && normalizedCaseNumber(item.caseNumber) === normalizedCaseNumber(patient.caseNumber))
+          );
+          if (existingIndex >= 0) {
+            patients[existingIndex] = { ...patients[existingIndex], ...patient, id: patients[existingIndex].id };
+            updated += 1;
+            return;
+          }
+          patients.push(patient);
+          added += 1;
+        });
         savePatients();
         render();
         resetForm();
+        alert(`CSV import complete. Added ${added} ${added === 1 ? "patient" : "patients"} and updated ${updated} existing ${updated === 1 ? "record" : "records"}.`);
       };
       reader.readAsText(file);
-    }
-
-    function loadSampleRecords() {
-      patients = [
-        {
-          id: crypto.randomUUID(),
-          dateReferred: "2026-01-12",
-          name: "Maria Santos",
-          caseNumber: "CNS-2026-001",
-          age: "45",
-          sex: "Female",
-          contactNumber: "0917 000 0001",
-          payCharity: "Charity",
-          cityProvince: "Quezon City",
-          chiefComplaint: "Headache with visual blurring",
-          datePresentation: "2026-01-05",
-          dateImaging: "2026-01-08",
-          imagingType: "MRI",
-          orPlan: "For OR",
-          dateOr: "",
-          extentResection: "",
-          dateHistopath: "",
-          finalHistopath: "",
-          chemoRtPlan: "For chemo/RT",
-          dateChemoRtStart: "",
-          dateChemoRtEnd: "",
-          status: "Stable",
-          lastFollowUpDate: "2026-01-19",
-          protocol: "RT; Stupp",
-          protocolOther: "",
-          dateProgression: "",
-          dateExpired: "",
-          otherNotes: ""
-        },
-        {
-          id: crypto.randomUUID(),
-          dateReferred: "2026-01-19",
-          name: "Juan Dela Cruz",
-          caseNumber: "CNS-2026-002",
-          age: "52",
-          sex: "Male",
-          contactNumber: "0917 000 0002",
-          payCharity: "Pay",
-          cityProvince: "Laguna",
-          chiefComplaint: "New onset seizure",
-          datePresentation: "2026-01-10",
-          dateImaging: "2026-01-11",
-          imagingType: "CT",
-          orPlan: "For OR",
-          dateOr: "2026-01-24",
-          extentResection: "STR",
-          dateHistopath: "",
-          finalHistopath: "",
-          chemoRtPlan: "For chemo/RT",
-          dateChemoRtStart: "",
-          dateChemoRtEnd: "",
-          status: "Stable",
-          lastFollowUpDate: "2026-01-26",
-          protocol: "RT; Daily TMZ",
-          protocolOther: "",
-          dateProgression: "",
-          dateExpired: "",
-          otherNotes: ""
-        },
-        {
-          id: crypto.randomUUID(),
-          dateReferred: "2026-02-03",
-          name: "Elena Reyes",
-          caseNumber: "CNS-2026-003",
-          age: "39",
-          sex: "Female",
-          contactNumber: "0917 000 0003",
-          payCharity: "Charity",
-          cityProvince: "Cavite",
-          chiefComplaint: "Progressive weakness",
-          datePresentation: "2026-01-28",
-          dateImaging: "2026-01-31",
-          imagingType: "MRI",
-          orPlan: "For OR",
-          dateOr: "2026-02-08",
-          extentResection: "GTR",
-          dateHistopath: "2026-02-17",
-          finalHistopath: "Glioblastoma",
-          chemoRtPlan: "Not for chemo/RT",
-          dateChemoRtStart: "",
-          dateChemoRtEnd: "",
-          status: "Progression",
-          lastFollowUpDate: "2026-04-20",
-          protocol: "Others specify",
-          protocolOther: "Observation after board review",
-          dateProgression: "2026-04-20",
-          dateExpired: "",
-          otherNotes: "Surveillance after histopath review."
-        },
-        {
-          id: crypto.randomUUID(),
-          dateReferred: "2025-12-15",
-          name: "Roberto Lim",
-          caseNumber: "CNS-2025-118",
-          age: "61",
-          sex: "Male",
-          contactNumber: "0917 000 0004",
-          payCharity: "Charity",
-          cityProvince: "Manila",
-          chiefComplaint: "Altered sensorium",
-          datePresentation: "2025-12-08",
-          dateImaging: "2025-12-09",
-          imagingType: "CT",
-          orPlan: "For OR",
-          dateOr: "2025-12-18",
-          extentResection: "STR",
-          dateHistopath: "2025-12-27",
-          finalHistopath: "Metastatic carcinoma",
-          chemoRtPlan: "For chemo/RT",
-          dateChemoRtStart: "2026-01-16",
-          dateChemoRtEnd: "2026-02-27",
-          status: "Expired",
-          lastFollowUpDate: "2026-03-05",
-          protocol: "Carboplatin; Bevacizumab",
-          protocolOther: "",
-          dateProgression: "",
-          dateExpired: "2026-03-05",
-          otherNotes: ""
-        },
-        {
-          id: crypto.randomUUID(),
-          dateReferred: "2026-03-02",
-          name: "Ana Villanueva",
-          caseNumber: "CNS-2026-004",
-          age: "67",
-          sex: "Female",
-          contactNumber: "0917 000 0005",
-          payCharity: "Pay",
-          cityProvince: "Bulacan",
-          chiefComplaint: "Incidental intracranial mass",
-          datePresentation: "2026-02-24",
-          dateImaging: "2026-02-27",
-          imagingType: "MRI",
-          orPlan: "Not for OR",
-          dateOr: "",
-          extentResection: "",
-          dateHistopath: "",
-          finalHistopath: "",
-          chemoRtPlan: "For chemo/RT",
-          dateChemoRtStart: "2026-03-15",
-          dateChemoRtEnd: "",
-          status: "Stable",
-          lastFollowUpDate: "2026-03-25",
-          protocol: "RT; Nimotuzumab",
-          protocolOther: "",
-          dateProgression: "",
-          dateExpired: "",
-          otherNotes: "Not for OR but planned for chemo/RT."
-        }
-      ];
-      savePatients();
-      render();
-      resetForm();
+      el("importCsv").value = "";
     }
 
     form.addEventListener("submit", (event) => {
@@ -2123,8 +2466,15 @@
     el("status").addEventListener("change", setStatusDateVisibility);
     el("orPlan").addEventListener("change", setPlanVisibility);
     el("chemoRtPlan").addEventListener("change", setPlanVisibility);
+    el("progressionOrPlan").addEventListener("change", setProgressionPlanVisibility);
+    el("progressionChemoRtPlan").addEventListener("change", setProgressionPlanVisibility);
+    el("status2").addEventListener("change", setFollowUpStatusVisibility);
+    el("status3").addEventListener("change", setFollowUpStatusVisibility);
     el("caseNumber").addEventListener("input", updateDuplicateCaseWarning);
-    el("protocol").addEventListener("change", updateProtocolOtherVisibility);
+    el("protocolTop").addEventListener("change", () => updateProtocolOtherVisibility("protocolTop"));
+    el("protocol").addEventListener("change", () => updateProtocolOtherVisibility("protocol"));
+    el("protocol2").addEventListener("change", () => updateProtocolOtherVisibility("protocol2"));
+    el("protocol3").addEventListener("change", () => updateProtocolOtherVisibility("protocol3"));
     el("addNewPatient").addEventListener("click", () => {
       resetForm();
       showPage("page1");
@@ -2148,18 +2498,6 @@
     document.querySelectorAll("[data-page-target]").forEach((button) => {
       button.addEventListener("click", () => showPage(button.dataset.pageTarget));
     });
-    el("seedSample").addEventListener("click", () => {
-      if (!patients.length || confirm("Replace current records with sample records?")) loadSampleRecords();
-    });
-    el("clearAll").addEventListener("click", () => {
-      if (!patients.length) return;
-      if (!confirm("Clear all patient records?")) return;
-      patients = [];
-      savePatients();
-      render();
-      resetForm();
-    });
-
     document.body.addEventListener("click", (event) => {
       const noDateButton = event.target.closest("[data-no-date]");
       const stageToggle = event.target.closest("[data-stage-toggle]");
