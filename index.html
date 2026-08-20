@@ -678,6 +678,15 @@
       display: grid;
       gap: 4px;
       min-height: 68px;
+      color: inherit;
+      text-align: left;
+      width: 100%;
+    }
+
+    .mean-card.active,
+    .mean-card:hover {
+      border-color: rgba(15, 118, 110, 0.45);
+      background: #eef9f7;
     }
 
     .mean-card strong {
@@ -1216,6 +1225,7 @@
               <div class="field full">
                 <label>Protocol <span class="muted-label">click all that apply</span></label>
                 <div class="check-grid" id="protocolTop">
+                  <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="None">None</label>
                   <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="RT">RT</label>
                   <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Lomustine">Lomustine</label>
                   <label class="check-option"><input type="checkbox" name="protocolTopOptions" value="Procarbazine">Procarbazine</label>
@@ -1287,6 +1297,7 @@
               <div class="field full conditional" id="protocolField">
                 <label>Protocol <span class="muted-label">click all that apply</span></label>
                 <div class="check-grid" id="protocol">
+                  <label class="check-option"><input type="checkbox" name="protocolOptions" value="None">None</label>
                   <label class="check-option"><input type="checkbox" name="protocolOptions" value="RT">RT</label>
                   <label class="check-option"><input type="checkbox" name="protocolOptions" value="Lomustine">Lomustine</label>
                   <label class="check-option"><input type="checkbox" name="protocolOptions" value="Procarbazine">Procarbazine</label>
@@ -1337,6 +1348,7 @@
                 <div class="field full conditional" id="protocol2Field">
                   <label>Protocol <span class="muted-label">click all that apply</span></label>
                   <div class="check-grid" id="protocol2">
+                    <label class="check-option"><input type="checkbox" name="protocol2Options" value="None">None</label>
                     <label class="check-option"><input type="checkbox" name="protocol2Options" value="RT">RT</label>
                     <label class="check-option"><input type="checkbox" name="protocol2Options" value="Lomustine">Lomustine</label>
                     <label class="check-option"><input type="checkbox" name="protocol2Options" value="Procarbazine">Procarbazine</label>
@@ -1388,6 +1400,7 @@
                 <div class="field full conditional" id="protocol3Field">
                   <label>Protocol <span class="muted-label">click all that apply</span></label>
                   <div class="check-grid" id="protocol3">
+                    <label class="check-option"><input type="checkbox" name="protocol3Options" value="None">None</label>
                     <label class="check-option"><input type="checkbox" name="protocol3Options" value="RT">RT</label>
                     <label class="check-option"><input type="checkbox" name="protocol3Options" value="Lomustine">Lomustine</label>
                     <label class="check-option"><input type="checkbox" name="protocol3Options" value="Procarbazine">Procarbazine</label>
@@ -1550,6 +1563,7 @@
 
     let patients = loadPatients();
     let currentStageId = "";
+    let currentMeanFilter = "";
     let stageCache = {};
     let page2Unlocked = false;
     let stageDetailCollapsed = true;
@@ -1560,9 +1574,9 @@
     const meanDefinitions = [
       ["datePresentation", "dateImaging", "1st presentation to 1st imaging"],
       ["datePresentation", "dateReferred", "1st presentation to referred"],
-      ["dateImaging", "dateOr", "1st imaging to OR"],
-      ["dateOr", "dateHistopath", "OR to histopath release"],
-      ["dateOr", "dateChemoRtStart", "OR to chemo/RT start"],
+      ["dateImaging", "clinicalDateOr", "1st imaging to OR"],
+      ["clinicalDateOr", "dateHistopath", "OR to histopath release"],
+      ["clinicalDateOr", "dateChemoRtStart", "OR to chemo/RT start"],
       ["dateOr", "dateProgression", "OR to 1st progression"],
       ["dateOr", "dateProgression2", "OR to 2nd progression"],
       ["dateOr", "dateProgression3", "OR to 3rd progression"],
@@ -1908,8 +1922,29 @@
       updateProtocolOtherVisibility(group);
     }
 
-    function updateProtocolOtherVisibility(group = "protocol") {
+    function enforceProtocolNone(group = "protocol", changedOption = null) {
       const config = protocolGroups[group];
+      const options = Array.from(document.querySelectorAll(`input[name="${config.name}"]`));
+      const noneOption = options.find((option) => option.value === "None");
+      if (!noneOption) return;
+      if (changedOption?.value === "None" && changedOption.checked) {
+        options.forEach((option) => {
+          if (option !== noneOption) option.checked = false;
+        });
+        return;
+      }
+      if (changedOption?.value !== "None" && changedOption?.checked) {
+        noneOption.checked = false;
+        return;
+      }
+      if (noneOption.checked && options.some((option) => option !== noneOption && option.checked)) {
+        noneOption.checked = false;
+      }
+    }
+
+    function updateProtocolOtherVisibility(group = "protocol", changedOption = null) {
+      const config = protocolGroups[group];
+      enforceProtocolNone(group, changedOption);
       const showOther = selectedProtocols(group).includes("Others specify");
       el(config.otherField).classList.toggle("visible", showOther);
       if (!showOther) el(config.other).value = "";
@@ -1985,6 +2020,7 @@
     }
 
     function patientDateValue(patient, field) {
+      if (field === "clinicalDateOr") return patient.dateOr;
       if (field === "expiredDate") return expiredDate(patient);
       return patient[field];
     }
@@ -2179,11 +2215,26 @@
       el("sideExpired").textContent = grouped.expired.length;
     }
 
-    function sortByOldestStageDate(items) {
+    function lastConsultationDate(patient) {
+      return [
+        patient.lastFollowUpDate,
+        latestStatusDate(patient),
+        patient.dateChemoRtEnd,
+        patient.dateChemoRtStart,
+        patient.dateHistopath,
+        patient.progressionDateOr,
+        patient.dateOr,
+        patient.dateReferred,
+        patient.datePresentation,
+        patient.dateImaging
+      ].find(hasDateValue) || "";
+    }
+
+    function sortByLastConsultation(items) {
       return [...items].sort((a, b) => {
-        const first = a.dateReferred || a.datePresentation || a.dateImaging || "9999-12-31";
-        const second = b.dateReferred || b.datePresentation || b.dateImaging || "9999-12-31";
-        return first.localeCompare(second);
+        const first = lastConsultationDate(a) || "0000-00-00";
+        const second = lastConsultationDate(b) || "0000-00-00";
+        return second.localeCompare(first) || (a.name || "").localeCompare(b.name || "");
       });
     }
 
@@ -2191,7 +2242,7 @@
       if (id === "stageHistopath") {
         return [...items].sort((a, b) => (daysAwaitingHistopath(b) ?? -1) - (daysAwaitingHistopath(a) ?? -1));
       }
-      return sortByOldestStageDate(items);
+      return sortByLastConsultation(items);
     }
 
     function renderStageList(id, items) {
@@ -2210,7 +2261,7 @@
         <button class="mini-patient" type="button" data-edit="${patient.id}">
           <strong>${escapeHtml(patient.name || "Unnamed patient")}</strong>
           <span>${escapeHtml(patient.caseNumber || "No case #")} · ${escapeHtml(patient.cityProvince || "No location")}</span>
-          <span>${stageLabel(getStage(patient))}${id === "stageHistopath" ? ` · ${daysAwaitingHistopath(patient)} days awaiting` : ""}${patient.status === "Progression" ? ` · Progression ${formatDate(patient.dateProgression)}` : ""}${hasProgressionPendingOr(patient) ? " · Progression OR pending" : ""}</span>
+          <span>${stageLabel(getStage(patient))}${id === "stageHistopath" ? ` · ${daysAwaitingHistopath(patient)} days awaiting` : ` · Last consult ${formatDate(lastConsultationDate(patient)) || "N/A"}`}${patient.status === "Progression" ? ` · Progression ${formatDate(patient.dateProgression)}` : ""}${hasProgressionPendingOr(patient) ? " · Progression OR pending" : ""}</span>
         </button>
       `).join("");
     }
@@ -2227,29 +2278,38 @@
       });
     }
 
+    function completedMeanRecords(index) {
+      if (index === "") return patients;
+      const definition = meanDefinitions[Number(index)];
+      if (!definition) return patients;
+      const [from, to] = definition;
+      return patients.filter((patient) => dayDiff(patientDateValue(patient, from), patientDateValue(patient, to)) !== null);
+    }
+
     function renderMeans() {
-      const means = meanDefinitions.map(([from, to, label]) => {
+      const means = meanDefinitions.map(([from, to, label], index) => {
         const values = patients
           .map((patient) => dayDiff(patientDateValue(patient, from), patientDateValue(patient, to)))
           .filter((value) => value !== null);
         const mean = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-        return { label, mean, count: values.length };
+        return { index, label, mean, count: values.length };
       });
 
       el("meansGrid").innerHTML = means.map((item) => `
-        <article class="mean-card">
+        <button class="mean-card ${String(item.index) === currentMeanFilter ? "active" : ""}" type="button" data-mean-filter="${item.index}">
           <label>${escapeHtml(item.label)}</label>
           <strong>${item.mean === null ? "N/A" : formatDuration(item.mean)}</strong>
           <span>${item.count} complete ${item.count === 1 ? "record" : "records"}</span>
-        </article>
+        </button>
       `).join("");
     }
 
     function renderTable() {
       const search = el("searchInput").value.trim().toLowerCase();
       const filter = el("stageFilter").value;
-      const rows = patients
-        .filter((patient) => filter === "all" || getStage(patient) === filter)
+      const source = completedMeanRecords(currentMeanFilter);
+      const rows = source
+        .filter((patient) => currentMeanFilter !== "" || filter === "all" || getStage(patient) === filter)
         .filter((patient) => {
           if (!search) return true;
           return fields.some((field) => String(patient[field] || "").toLowerCase().includes(search));
@@ -2262,7 +2322,8 @@
         });
 
       if (!rows.length) {
-        el("patientRows").innerHTML = `<tr><td colspan="25">No matching patient records.</td></tr>`;
+        const emptyText = currentMeanFilter === "" ? "No matching patient records." : "No complete records for the selected mean interval.";
+        el("patientRows").innerHTML = `<tr><td colspan="25">${emptyText}</td></tr>`;
         return;
       }
 
@@ -2471,10 +2532,10 @@
     el("status2").addEventListener("change", setFollowUpStatusVisibility);
     el("status3").addEventListener("change", setFollowUpStatusVisibility);
     el("caseNumber").addEventListener("input", updateDuplicateCaseWarning);
-    el("protocolTop").addEventListener("change", () => updateProtocolOtherVisibility("protocolTop"));
-    el("protocol").addEventListener("change", () => updateProtocolOtherVisibility("protocol"));
-    el("protocol2").addEventListener("change", () => updateProtocolOtherVisibility("protocol2"));
-    el("protocol3").addEventListener("change", () => updateProtocolOtherVisibility("protocol3"));
+    el("protocolTop").addEventListener("change", (event) => updateProtocolOtherVisibility("protocolTop", event.target));
+    el("protocol").addEventListener("change", (event) => updateProtocolOtherVisibility("protocol", event.target));
+    el("protocol2").addEventListener("change", (event) => updateProtocolOtherVisibility("protocol2", event.target));
+    el("protocol3").addEventListener("change", (event) => updateProtocolOtherVisibility("protocol3", event.target));
     el("addNewPatient").addEventListener("click", () => {
       resetForm();
       showPage("page1");
@@ -2488,7 +2549,11 @@
       toggleStageDetail();
     });
     el("searchInput").addEventListener("input", renderTable);
-    el("stageFilter").addEventListener("change", renderTable);
+    el("stageFilter").addEventListener("change", () => {
+      currentMeanFilter = "";
+      renderMeans();
+      renderTable();
+    });
     el("exportCsv").addEventListener("click", exportCsv);
     el("importCsv").addEventListener("change", (event) => importCsv(event.target.files[0]));
     el("page2Login").addEventListener("submit", (event) => {
@@ -2501,6 +2566,7 @@
     document.body.addEventListener("click", (event) => {
       const noDateButton = event.target.closest("[data-no-date]");
       const stageToggle = event.target.closest("[data-stage-toggle]");
+      const meanFilter = event.target.closest("[data-mean-filter]");
       const editButton = event.target.closest("[data-edit]");
       const deleteButton = event.target.closest("[data-delete]");
       const messageLink = event.target.closest("a[href^='sms:']");
@@ -2514,6 +2580,13 @@
       }
       if (stageToggle) {
         renderStageDetail(stageToggle.dataset.stageToggle);
+        return;
+      }
+      if (meanFilter) {
+        currentMeanFilter = currentMeanFilter === meanFilter.dataset.meanFilter ? "" : meanFilter.dataset.meanFilter;
+        if (currentMeanFilter !== "") el("stageFilter").value = "all";
+        renderMeans();
+        renderTable();
         return;
       }
       if (deleteButton) {
